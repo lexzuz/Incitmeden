@@ -38,7 +38,7 @@ export const translations: Record<Lang, Translations> = {
     puppy: 'Valp', standard: 'Standard', intense: 'Intens',
     frequency: 'Frekvens (manuell)',
     volume: 'Intensitet',
-    info: 'Telefonen sender høyfrekvente lyder (15–20 kHz) som hunder hører tydelig, men de fleste mennesker knapt oppfatter. Pulserende modus kan være mer effektivt for hardnakkede hunder. Rekkevidde: 5–10 meter.',
+    info: 'Du hører kanskje ingenting — det er normalt! Lyden (15–20 kHz) er designet for å være utenfor de fleste voksnes hørsel, men hunder hører den tydelig. Lydmåleren ovenfor bekrefter at den sendes. Rekkevidde: 5–10 meter.',
     ariaStart: 'Start lyd', ariaStop: 'Stopp lyd',
   },
   en: {
@@ -53,7 +53,7 @@ export const translations: Record<Lang, Translations> = {
     puppy: 'Puppy', standard: 'Standard', intense: 'Intense',
     frequency: 'Frequency (manual)',
     volume: 'Intensity',
-    info: 'Your phone emits high-frequency sounds (15–20 kHz) that dogs hear clearly but most humans barely notice. Pulse mode may be more effective for persistent dogs. Range: 5–10 meters.',
+    info: 'You may hear nothing — that\'s normal! The sound (15–20 kHz) is designed to be outside most adults\' hearing range, but dogs hear it clearly. The meter above confirms it\'s working. Range: 5–10 meters.',
     ariaStart: 'Start sound', ariaStop: 'Stop sound',
   },
   hi: {

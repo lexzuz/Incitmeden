@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAudioRepeller, SoundMode } from '../hooks/useAudioRepeller';
 import { useLanguage } from '../hooks/useLanguage';
 import { LANG_META, type Lang } from '../i18n/translations';
+import AudioMeter from '../components/AudioMeter';
 import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe } from 'lucide-react';
 
 const LANGS = Object.keys(LANG_META) as Lang[];
@@ -19,6 +20,7 @@ export default function Home() {
     setVolume,
     setMode,
     toggleSound,
+    analyserRef,
   } = useAudioRepeller();
 
   const presets = [
@@ -110,7 +112,8 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="mt-12 h-8 flex items-center justify-center">
+          <div className="mt-8 flex flex-col items-center gap-1">
+            <AudioMeter analyserRef={analyserRef} isActive={isActive} />
             <span className={`text-lg font-bold tracking-wide transition-colors duration-300 ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
               {isActive
                 ? `${mode === 'pulse' ? t.pulsing : t.sending}: ${(frequency / 1000).toFixed(1)} kHz`

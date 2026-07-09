@@ -13,13 +13,11 @@ export function useAudioRepeller() {
   const gainNodeRef = useRef<GainNode | null>(null);
   const lfoRef = useRef<OscillatorNode | null>(null);
   const lfoGainRef = useRef<GainNode | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
 
   const stopSound = useCallback(() => {
     if (lfoRef.current) {
-      try {
-        lfoRef.current.stop();
-        lfoRef.current.disconnect();
-      } catch (e) {}
+      try { lfoRef.current.stop(); lfoRef.current.disconnect(); } catch (e) {}
       lfoRef.current = null;
     }
     if (lfoGainRef.current) {
@@ -27,11 +25,12 @@ export function useAudioRepeller() {
       lfoGainRef.current = null;
     }
     if (oscillatorRef.current) {
-      try {
-        oscillatorRef.current.stop();
-        oscillatorRef.current.disconnect();
-      } catch (e) {}
+      try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {}
       oscillatorRef.current = null;
+    }
+    if (analyserRef.current) {
+      analyserRef.current.disconnect();
+      analyserRef.current = null;
     }
     gainNodeRef.current = null;
     setIsActive(false);
@@ -61,28 +60,29 @@ export function useAudioRepeller() {
       try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {}
       oscillatorRef.current = null;
     }
+    if (analyserRef.current) {
+      analyserRef.current.disconnect();
+      analyserRef.current = null;
+    }
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    analyser.smoothingTimeConstant = 0.4;
 
     osc.type = 'sine';
     osc.frequency.setValueAtTime(frequencyHz, ctx.currentTime);
 
     if (soundMode === 'pulse') {
-      // LFO at 2 Hz pulses the volume on/off
       const lfo = ctx.createOscillator();
       const lfoGain = ctx.createGain();
-
       lfo.type = 'square';
       lfo.frequency.setValueAtTime(2, ctx.currentTime);
-
-      // LFO output range: -1 to +1; lfoGain scales it to 0–volume
       lfoGain.gain.setValueAtTime(volumePct / 200, ctx.currentTime);
-      gain.gain.setValueAtTime(volumePct / 200, ctx.currentTime); // offset so range is 0..volume
-
+      gain.gain.setValueAtTime(volumePct / 200, ctx.currentTime);
       lfo.connect(lfoGain);
       lfoGain.connect(gain.gain);
-
       lfo.start();
       lfoRef.current = lfo;
       lfoGainRef.current = lfoGain;
@@ -91,11 +91,13 @@ export function useAudioRepeller() {
     }
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(analyser);
+    analyser.connect(ctx.destination);
     osc.start();
 
     oscillatorRef.current = osc;
     gainNodeRef.current = gain;
+    analyserRef.current = analyser;
     setIsActive(true);
   }, []);
 
@@ -107,54 +109,39 @@ export function useAudioRepeller() {
     }
   }, [isActive, frequency, volume, mode, startSound, stopSound]);
 
-  // Update frequency smoothly when it changes
+  // Update frequency smoothly
   useEffect(() => {
     if (isActive && audioContextRef.current && oscillatorRef.current) {
-      const ctx = audioContextRef.current;
-      oscillatorRef.current.frequency.setValueAtTime(frequency, ctx.currentTime);
+      oscillatorRef.current.frequency.setValueAtTime(frequency, audioContextRef.current.currentTime);
     }
   }, [frequency, isActive]);
 
-  // Update volume smoothly when it changes (only for continuous mode)
+  // Update volume smoothly (continuous only)
   useEffect(() => {
     if (isActive && audioContextRef.current && gainNodeRef.current && !lfoRef.current) {
-      const ctx = audioContextRef.current;
-      gainNodeRef.current.gain.setValueAtTime(volume / 100, ctx.currentTime);
+      gainNodeRef.current.gain.setValueAtTime(volume / 100, audioContextRef.current.currentTime);
     }
   }, [volume, isActive]);
 
-  // Restart sound when mode changes while active
+  // Restart when mode changes
   useEffect(() => {
-    if (isActive) {
-      startSound(frequency, volume, mode);
-    }
+    if (isActive) startSound(frequency, volume, mode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
-  // Cleanup on unmount
+  // Cleanup
   useEffect(() => {
     return () => {
-      if (lfoRef.current) {
-        try { lfoRef.current.stop(); lfoRef.current.disconnect(); } catch (e) {}
-      }
-      if (oscillatorRef.current) {
-        try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {}
-      }
-      if (audioContextRef.current) {
-        audioContextRef.current.close().catch(() => {});
-      }
+      if (lfoRef.current) { try { lfoRef.current.stop(); lfoRef.current.disconnect(); } catch (e) {} }
+      if (oscillatorRef.current) { try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {} }
+      if (audioContextRef.current) { audioContextRef.current.close().catch(() => {}); }
     };
   }, []);
 
   return {
-    isActive,
-    frequency,
-    volume,
-    mode,
-    setFrequency,
-    setVolume,
-    setMode,
-    toggleSound,
-    stopSound,
+    isActive, frequency, volume, mode,
+    setFrequency, setVolume, setMode,
+    toggleSound, stopSound,
+    analyserRef,
   };
 }
