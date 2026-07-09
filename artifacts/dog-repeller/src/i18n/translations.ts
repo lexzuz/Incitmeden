@@ -1,8 +1,8 @@
 export type Lang =
   | 'no' | 'en' | 'hi' | 'ur' | 'fa'
-  | 'tr' | 'bg' | 'ro' | 'id';
+  | 'tr' | 'bg' | 'ro' | 'id' | 'ar';
 
-export const RTL_LANGS: Lang[] = ['ur', 'fa'];
+export const RTL_LANGS: Lang[] = ['ur', 'fa', 'ar'];
 
 export interface Translations {
   subtitle: string;
@@ -161,6 +161,21 @@ export const translations: Record<Lang, Translations> = {
     info: 'Ponsel Anda memancarkan suara frekuensi tinggi (15–20 kHz) yang anjing dengar dengan jelas tetapi sebagian besar manusia hampir tidak mendengar. Mode berdenyut mungkin lebih efektif untuk anjing yang keras kepala. Jangkauan: 5–10 meter.',
     ariaStart: 'Mulai suara', ariaStop: 'Hentikan suara',
   },
+  ar: {
+    subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
+    on: 'تشغيل', off: 'إيقاف',
+    inactive: 'غير نشط',
+    sending: 'يُرسل',
+    pulsing: 'نبضي',
+    mode: 'الوضع',
+    continuous: 'مستمر', pulse: 'نبضي',
+    presets: 'الإعدادات المسبقة',
+    puppy: 'جرو', standard: 'عادي', intense: 'قوي',
+    frequency: 'التردد (يدوي)',
+    volume: 'الشدة',
+    info: 'قد لا تسمع شيئًا — وهذا طبيعي! الصوت (15–20 كيلوهرتز) مصمم ليكون خارج نطاق سمع معظم البشر، لكن الكلاب تسمعه بوضوح. يُظهر المقياس أعلاه أنه يعمل. النطاق: 5–10 أمتار.',
+    ariaStart: 'تشغيل الصوت', ariaStop: 'إيقاف الصوت',
+  },
 };
 
 export const LANG_META: Record<Lang, { flag: string; label: string }> = {
@@ -173,6 +188,7 @@ export const LANG_META: Record<Lang, { flag: string; label: string }> = {
   bg: { flag: '🇧🇬', label: 'Български' },
   ro: { flag: '🇷🇴', label: 'Română' },
   id: { flag: '🇮🇩', label: 'Indonesia' },
+  ar: { flag: '🇸🇾', label: 'العربية' },
 };
 
 const BROWSER_LANG_MAP: Record<string, Lang> = {
@@ -185,6 +201,7 @@ const BROWSER_LANG_MAP: Record<string, Lang> = {
   bg: 'bg',
   ro: 'ro',
   id: 'id',
+  ar: 'ar',
 };
 
 export function detectLang(): Lang {
