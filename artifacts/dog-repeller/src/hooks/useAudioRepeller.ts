@@ -1,52 +1,99 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 
+export type SoundMode = 'continuous' | 'pulse';
+
 export function useAudioRepeller() {
   const [isActive, setIsActive] = useState(false);
   const [frequency, setFrequency] = useState(18000);
   const [volume, setVolume] = useState(80);
+  const [mode, setMode] = useState<SoundMode>('continuous');
 
   const audioContextRef = useRef<AudioContext | null>(null);
   const oscillatorRef = useRef<OscillatorNode | null>(null);
   const gainNodeRef = useRef<GainNode | null>(null);
+  const lfoRef = useRef<OscillatorNode | null>(null);
+  const lfoGainRef = useRef<GainNode | null>(null);
 
   const stopSound = useCallback(() => {
+    if (lfoRef.current) {
+      try {
+        lfoRef.current.stop();
+        lfoRef.current.disconnect();
+      } catch (e) {}
+      lfoRef.current = null;
+    }
+    if (lfoGainRef.current) {
+      lfoGainRef.current.disconnect();
+      lfoGainRef.current = null;
+    }
     if (oscillatorRef.current) {
-      oscillatorRef.current.stop();
-      oscillatorRef.current.disconnect();
+      try {
+        oscillatorRef.current.stop();
+        oscillatorRef.current.disconnect();
+      } catch (e) {}
       oscillatorRef.current = null;
     }
+    gainNodeRef.current = null;
     setIsActive(false);
   }, []);
 
-  const startSound = useCallback((frequencyHz: number, volumePct: number) => {
+  const startSound = useCallback((frequencyHz: number, volumePct: number, soundMode: SoundMode) => {
     if (!audioContextRef.current) {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
       audioContextRef.current = new AudioContextClass();
     }
-    
+
     const ctx = audioContextRef.current;
     if (ctx.state === 'suspended') {
       ctx.resume();
     }
 
-    // Stop any existing oscillator
+    // Stop any existing nodes
+    if (lfoRef.current) {
+      try { lfoRef.current.stop(); lfoRef.current.disconnect(); } catch (e) {}
+      lfoRef.current = null;
+    }
+    if (lfoGainRef.current) {
+      lfoGainRef.current.disconnect();
+      lfoGainRef.current = null;
+    }
     if (oscillatorRef.current) {
-      oscillatorRef.current.stop();
-      oscillatorRef.current.disconnect();
+      try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {}
+      oscillatorRef.current = null;
     }
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    
+
     osc.type = 'sine';
     osc.frequency.setValueAtTime(frequencyHz, ctx.currentTime);
-    gain.gain.setValueAtTime(volumePct / 100, ctx.currentTime);
-    
+
+    if (soundMode === 'pulse') {
+      // LFO at 2 Hz pulses the volume on/off
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+
+      lfo.type = 'square';
+      lfo.frequency.setValueAtTime(2, ctx.currentTime);
+
+      // LFO output range: -1 to +1; lfoGain scales it to 0–volume
+      lfoGain.gain.setValueAtTime(volumePct / 200, ctx.currentTime);
+      gain.gain.setValueAtTime(volumePct / 200, ctx.currentTime); // offset so range is 0..volume
+
+      lfo.connect(lfoGain);
+      lfoGain.connect(gain.gain);
+
+      lfo.start();
+      lfoRef.current = lfo;
+      lfoGainRef.current = lfoGain;
+    } else {
+      gain.gain.setValueAtTime(volumePct / 100, ctx.currentTime);
+    }
+
     osc.connect(gain);
     gain.connect(ctx.destination);
-    
     osc.start();
-    
+
     oscillatorRef.current = osc;
     gainNodeRef.current = gain;
     setIsActive(true);
@@ -56,29 +103,42 @@ export function useAudioRepeller() {
     if (isActive) {
       stopSound();
     } else {
-      startSound(frequency, volume);
+      startSound(frequency, volume, mode);
     }
-  }, [isActive, frequency, volume, startSound, stopSound]);
+  }, [isActive, frequency, volume, mode, startSound, stopSound]);
 
-  // Update frequency and volume smoothly when they change
+  // Update frequency smoothly when it changes
   useEffect(() => {
-    if (isActive && audioContextRef.current && oscillatorRef.current && gainNodeRef.current) {
+    if (isActive && audioContextRef.current && oscillatorRef.current) {
       const ctx = audioContextRef.current;
       oscillatorRef.current.frequency.setValueAtTime(frequency, ctx.currentTime);
+    }
+  }, [frequency, isActive]);
+
+  // Update volume smoothly when it changes (only for continuous mode)
+  useEffect(() => {
+    if (isActive && audioContextRef.current && gainNodeRef.current && !lfoRef.current) {
+      const ctx = audioContextRef.current;
       gainNodeRef.current.gain.setValueAtTime(volume / 100, ctx.currentTime);
     }
-  }, [frequency, volume, isActive]);
+  }, [volume, isActive]);
+
+  // Restart sound when mode changes while active
+  useEffect(() => {
+    if (isActive) {
+      startSound(frequency, volume, mode);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      if (lfoRef.current) {
+        try { lfoRef.current.stop(); lfoRef.current.disconnect(); } catch (e) {}
+      }
       if (oscillatorRef.current) {
-        try {
-          oscillatorRef.current.stop();
-          oscillatorRef.current.disconnect();
-        } catch (e) {
-          // Ignore errors
-        }
+        try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {}
       }
       if (audioContextRef.current) {
         audioContextRef.current.close().catch(() => {});
@@ -90,9 +150,11 @@ export function useAudioRepeller() {
     isActive,
     frequency,
     volume,
+    mode,
     setFrequency,
     setVolume,
+    setMode,
     toggleSound,
-    stopSound
+    stopSound,
   };
 }
