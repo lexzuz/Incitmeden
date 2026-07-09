@@ -138,10 +138,26 @@ export function useAudioRepeller() {
     };
   }, []);
 
+  // Called during a user-gesture to unlock AudioContext on iOS before auto-detect starts
+  const primeAudioContext = useCallback(() => {
+    if (!audioContextRef.current) {
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      audioContextRef.current = new AudioContextClass();
+    }
+    if (audioContextRef.current.state === 'suspended') {
+      audioContextRef.current.resume();
+    }
+  }, []);
+
+  // Expose startSound so bark detector can trigger repeller programmatically
+  const startEmitting = useCallback(() => {
+    startSound(frequency, volume, mode);
+  }, [startSound, frequency, volume, mode]);
+
   return {
     isActive, frequency, volume, mode,
     setFrequency, setVolume, setMode,
-    toggleSound, stopSound,
+    toggleSound, stopSound, startEmitting, primeAudioContext,
     analyserRef,
   };
 }

@@ -9,8 +9,8 @@ export interface Translations {
   on: string;
   off: string;
   inactive: string;
-  sending: string;   // "{freq} kHz" appended
-  pulsing: string;   // "{freq} kHz" appended
+  sending: string;
+  pulsing: string;
   mode: string;
   continuous: string;
   pulse: string;
@@ -23,6 +23,13 @@ export interface Translations {
   info: string;
   ariaStart: string;
   ariaStop: string;
+  // Bark detection
+  autoMode: string;
+  autoModeHint: string;
+  listening: string;
+  barkDetected: string;
+  permissionDenied: string;
+  requesting: string;
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -40,6 +47,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'Intensitet',
     info: 'Du hører kanskje ingenting — det er normalt! Lyden (15–20 kHz) er designet for å være utenfor de fleste voksnes hørsel, men hunder hører den tydelig. Lydmåleren ovenfor bekrefter at den sendes. Rekkevidde: 5–10 meter.',
     ariaStart: 'Start lyd', ariaStop: 'Stopp lyd',
+    autoMode: 'Auto-deteksjon', autoModeHint: 'Starter automatisk når hunden bjeffing',
+    listening: 'Lytter etter bjeffing...', barkDetected: 'Bjeffing oppdaget! 🐕',
+    permissionDenied: 'Mikrofontilgang nektet', requesting: 'Ber om mikrofon...',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -55,6 +65,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'Intensity',
     info: 'You may hear nothing — that\'s normal! The sound (15–20 kHz) is designed to be outside most adults\' hearing range, but dogs hear it clearly. The meter above confirms it\'s working. Range: 5–10 meters.',
     ariaStart: 'Start sound', ariaStop: 'Stop sound',
+    autoMode: 'Auto-detect', autoModeHint: 'Starts automatically when dog barks',
+    listening: 'Listening for barking...', barkDetected: 'Bark detected! 🐕',
+    permissionDenied: 'Microphone access denied', requesting: 'Requesting microphone...',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -70,6 +83,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'तीव्रता',
     info: 'आपका फोन उच्च-आवृत्ति ध्वनि (15–20 kHz) भेजता है जो कुत्ते स्पष्ट रूप से सुन सकते हैं लेकिन अधिकांश इंसान मुश्किल से सुन पाते हैं। स्पंदित मोड जिद्दी कुत्तों के लिए अधिक प्रभावी हो सकता है। दूरी: 5–10 मीटर।',
     ariaStart: 'ध्वनि शुरू करें', ariaStop: 'ध्वनि बंद करें',
+    autoMode: 'ऑटो-डिटेक्ट', autoModeHint: 'भौंकने पर अपने आप शुरू होता है',
+    listening: 'भौंकने की आवाज़ सुन रहा है...', barkDetected: 'भौंकना पकड़ा! 🐕',
+    permissionDenied: 'माइक्रोफ़ोन अनुमति नहीं मिली', requesting: 'माइक्रोफ़ोन मांग रहा है...',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -85,6 +101,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'شدت',
     info: 'آپ کا فون اعلی تعدد آواز (15–20 kHz) بھیجتا ہے جو کتے واضح طور پر سن سکتے ہیں لیکن زیادہ تر انسان مشکل سے سن پاتے ہیں۔ پلس موڈ ضدی کتوں کے لیے زیادہ موثر ہو سکتا ہے۔ دوری: 5–10 میٹر۔',
     ariaStart: 'آواز شروع کریں', ariaStop: 'آواز بند کریں',
+    autoMode: 'آٹو-ڈیٹیکٹ', autoModeHint: 'بھونکنے پر خودکار شروع ہوتا ہے',
+    listening: 'بھونکنے کی آواز سن رہا ہے...', barkDetected: 'بھونکنا پکڑا! 🐕',
+    permissionDenied: 'مائکروفون رسائی سے انکار', requesting: 'مائکروفون مانگ رہا ہے...',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -100,6 +119,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'شدت',
     info: 'گوشی شما امواج صوتی با فرکانس بالا (15–20 کیلوهرتز) منتشر می‌کند که سگ‌ها آن را به وضوح می‌شنوند اما اکثر انسان‌ها به سختی متوجه می‌شوند. حالت پالسی برای سگ‌های مقاوم‌تر ممکن است موثرتر باشد. برد: 5–10 متر.',
     ariaStart: 'شروع صدا', ariaStop: 'توقف صدا',
+    autoMode: 'تشخیص خودکار', autoModeHint: 'با پارس کردن سگ به طور خودکار شروع می‌شود',
+    listening: 'در حال گوش دادن به پارس...', barkDetected: 'پارس شناسایی شد! 🐕',
+    permissionDenied: 'دسترسی به میکروفون رد شد', requesting: 'درخواست میکروفون...',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -115,6 +137,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'Yoğunluk',
     info: 'Telefonunuz, köpeklerin açıkça duyabildiği ancak çoğu insanın neredeyse hiç duymadığı yüksek frekanslı sesler (15–20 kHz) yayar. Atımlı mod, inatçı köpekler için daha etkili olabilir. Menzil: 5–10 metre.',
     ariaStart: 'Sesi başlat', ariaStop: 'Sesi durdur',
+    autoMode: 'Otomatik algıla', autoModeHint: 'Havlamada otomatik başlar',
+    listening: 'Havlama dinleniyor...', barkDetected: 'Havlama algılandı! 🐕',
+    permissionDenied: 'Mikrofon erişimi reddedildi', requesting: 'Mikrofon isteniyor...',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -130,6 +155,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'Интензивност',
     info: 'Телефонът ви излъчва високочестотни звуци (15–20 kHz), които кучетата чуват ясно, но повечето хора едва забелязват. Пулсиращият режим може да бъде по-ефективен при упорити кучета. Обхват: 5–10 метра.',
     ariaStart: 'Пусни звук', ariaStop: 'Спри звук',
+    autoMode: 'Авто-засичане', autoModeHint: 'Стартира автоматично при лай',
+    listening: 'Слуша за лай...', barkDetected: 'Лай открит! 🐕',
+    permissionDenied: 'Достъпът до микрофон е отказан', requesting: 'Заявка за микрофон...',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -145,6 +173,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'Intensitate',
     info: 'Telefonul dvs. emite sunete de înaltă frecvență (15–20 kHz) pe care câinii le aud clar, dar pe care majoritatea oamenilor abia le percep. Modul pulsatoriu poate fi mai eficient pentru câinii agresivi. Rază: 5–10 metri.',
     ariaStart: 'Pornește sunetul', ariaStop: 'Oprește sunetul',
+    autoMode: 'Detectare auto', autoModeHint: 'Pornește automat la lătrat',
+    listening: 'Ascultă lătratul...', barkDetected: 'Lătrat detectat! 🐕',
+    permissionDenied: 'Acces microfon refuzat', requesting: 'Se solicită microfonul...',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -160,6 +191,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'Intensitas',
     info: 'Ponsel Anda memancarkan suara frekuensi tinggi (15–20 kHz) yang anjing dengar dengan jelas tetapi sebagian besar manusia hampir tidak mendengar. Mode berdenyut mungkin lebih efektif untuk anjing yang keras kepala. Jangkauan: 5–10 meter.',
     ariaStart: 'Mulai suara', ariaStop: 'Hentikan suara',
+    autoMode: 'Deteksi otomatis', autoModeHint: 'Mulai otomatis saat anjing menggonggong',
+    listening: 'Mendengarkan gonggongan...', barkDetected: 'Gonggongan terdeteksi! 🐕',
+    permissionDenied: 'Akses mikrofon ditolak', requesting: 'Meminta mikrofon...',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -175,6 +209,9 @@ export const translations: Record<Lang, Translations> = {
     volume: 'الشدة',
     info: 'قد لا تسمع شيئًا — وهذا طبيعي! الصوت (15–20 كيلوهرتز) مصمم ليكون خارج نطاق سمع معظم البشر، لكن الكلاب تسمعه بوضوح. يُظهر المقياس أعلاه أنه يعمل. النطاق: 5–10 أمتار.',
     ariaStart: 'تشغيل الصوت', ariaStop: 'إيقاف الصوت',
+    autoMode: 'الكشف التلقائي', autoModeHint: 'يبدأ تلقائياً عند سماع النباح',
+    listening: 'يستمع لنباح الكلاب...', barkDetected: 'تم اكتشاف النباح! 🐕',
+    permissionDenied: 'تم رفض الوصول إلى الميكروفون', requesting: 'طلب الوصول إلى الميكروفون...',
   },
 };
 
