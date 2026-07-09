@@ -1,0 +1,201 @@
+export type Lang =
+  | 'no' | 'en' | 'hi' | 'ur' | 'fa'
+  | 'tr' | 'bg' | 'ro' | 'id';
+
+export const RTL_LANGS: Lang[] = ['ur', 'fa'];
+
+export interface Translations {
+  subtitle: string;
+  on: string;
+  off: string;
+  inactive: string;
+  sending: string;   // "{freq} kHz" appended
+  pulsing: string;   // "{freq} kHz" appended
+  mode: string;
+  continuous: string;
+  pulse: string;
+  presets: string;
+  puppy: string;
+  standard: string;
+  intense: string;
+  frequency: string;
+  volume: string;
+  info: string;
+  ariaStart: string;
+  ariaStop: string;
+}
+
+export const translations: Record<Lang, Translations> = {
+  no: {
+    subtitle: 'Høyfrekvent hundefraskrekker',
+    on: 'PÅ', off: 'AV',
+    inactive: 'Inaktiv',
+    sending: 'Sender',
+    pulsing: 'Pulserer',
+    mode: 'Modus',
+    continuous: 'Kontinuerlig', pulse: 'Pulserende',
+    presets: 'Forhåndsinnstillinger',
+    puppy: 'Valp', standard: 'Standard', intense: 'Intens',
+    frequency: 'Frekvens (manuell)',
+    volume: 'Intensitet',
+    info: 'Telefonen sender høyfrekvente lyder (15–20 kHz) som hunder hører tydelig, men de fleste mennesker knapt oppfatter. Pulserende modus kan være mer effektivt for hardnakkede hunder. Rekkevidde: 5–10 meter.',
+    ariaStart: 'Start lyd', ariaStop: 'Stopp lyd',
+  },
+  en: {
+    subtitle: 'High-Frequency Dog Repeller',
+    on: 'ON', off: 'OFF',
+    inactive: 'Inactive',
+    sending: 'Emitting',
+    pulsing: 'Pulsing',
+    mode: 'Mode',
+    continuous: 'Continuous', pulse: 'Pulse',
+    presets: 'Presets',
+    puppy: 'Puppy', standard: 'Standard', intense: 'Intense',
+    frequency: 'Frequency (manual)',
+    volume: 'Intensity',
+    info: 'Your phone emits high-frequency sounds (15–20 kHz) that dogs hear clearly but most humans barely notice. Pulse mode may be more effective for persistent dogs. Range: 5–10 meters.',
+    ariaStart: 'Start sound', ariaStop: 'Stop sound',
+  },
+  hi: {
+    subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
+    on: 'चालू', off: 'बंद',
+    inactive: 'निष्क्रिय',
+    sending: 'भेज रहा है',
+    pulsing: 'स्पंदित',
+    mode: 'मोड',
+    continuous: 'निरंतर', pulse: 'स्पंदित',
+    presets: 'पूर्व-निर्धारित',
+    puppy: 'पिल्ला', standard: 'मानक', intense: 'तीव्र',
+    frequency: 'आवृत्ति (मैनुअल)',
+    volume: 'तीव्रता',
+    info: 'आपका फोन उच्च-आवृत्ति ध्वनि (15–20 kHz) भेजता है जो कुत्ते स्पष्ट रूप से सुन सकते हैं लेकिन अधिकांश इंसान मुश्किल से सुन पाते हैं। स्पंदित मोड जिद्दी कुत्तों के लिए अधिक प्रभावी हो सकता है। दूरी: 5–10 मीटर।',
+    ariaStart: 'ध्वनि शुरू करें', ariaStop: 'ध्वनि बंद करें',
+  },
+  ur: {
+    subtitle: 'اعلی تعدد کتا بھگانے والا',
+    on: 'آن', off: 'آف',
+    inactive: 'غیر فعال',
+    sending: 'بھیج رہا ہے',
+    pulsing: 'پلس',
+    mode: 'موڈ',
+    continuous: 'مسلسل', pulse: 'پلس',
+    presets: 'پیشگی ترتیبات',
+    puppy: 'پپی', standard: 'معیاری', intense: 'شدید',
+    frequency: 'فریکوئنسی (دستی)',
+    volume: 'شدت',
+    info: 'آپ کا فون اعلی تعدد آواز (15–20 kHz) بھیجتا ہے جو کتے واضح طور پر سن سکتے ہیں لیکن زیادہ تر انسان مشکل سے سن پاتے ہیں۔ پلس موڈ ضدی کتوں کے لیے زیادہ موثر ہو سکتا ہے۔ دوری: 5–10 میٹر۔',
+    ariaStart: 'آواز شروع کریں', ariaStop: 'آواز بند کریں',
+  },
+  fa: {
+    subtitle: 'دفع‌کننده سگ با فرکانس بالا',
+    on: 'روشن', off: 'خاموش',
+    inactive: 'غیرفعال',
+    sending: 'در حال ارسال',
+    pulsing: 'پالس',
+    mode: 'حالت',
+    continuous: 'پیوسته', pulse: 'پالسی',
+    presets: 'پیش‌تنظیمات',
+    puppy: 'توله', standard: 'استاندارد', intense: 'شدید',
+    frequency: 'فرکانس (دستی)',
+    volume: 'شدت',
+    info: 'گوشی شما امواج صوتی با فرکانس بالا (15–20 کیلوهرتز) منتشر می‌کند که سگ‌ها آن را به وضوح می‌شنوند اما اکثر انسان‌ها به سختی متوجه می‌شوند. حالت پالسی برای سگ‌های مقاوم‌تر ممکن است موثرتر باشد. برد: 5–10 متر.',
+    ariaStart: 'شروع صدا', ariaStop: 'توقف صدا',
+  },
+  tr: {
+    subtitle: 'Yüksek Frekanslı Köpek Kovucu',
+    on: 'AÇIK', off: 'KAPALI',
+    inactive: 'Pasif',
+    sending: 'Yayınlanıyor',
+    pulsing: 'Atımlı',
+    mode: 'Mod',
+    continuous: 'Sürekli', pulse: 'Atımlı',
+    presets: 'Ön Ayarlar',
+    puppy: 'Yavru', standard: 'Standart', intense: 'Yoğun',
+    frequency: 'Frekans (manuel)',
+    volume: 'Yoğunluk',
+    info: 'Telefonunuz, köpeklerin açıkça duyabildiği ancak çoğu insanın neredeyse hiç duymadığı yüksek frekanslı sesler (15–20 kHz) yayar. Atımlı mod, inatçı köpekler için daha etkili olabilir. Menzil: 5–10 metre.',
+    ariaStart: 'Sesi başlat', ariaStop: 'Sesi durdur',
+  },
+  bg: {
+    subtitle: 'Високочестотен прогонвач на кучета',
+    on: 'ВКЛ', off: 'ИЗКЛ',
+    inactive: 'Неактивен',
+    sending: 'Излъчва',
+    pulsing: 'Пулс',
+    mode: 'Режим',
+    continuous: 'Непрекъснат', pulse: 'Пулсиращ',
+    presets: 'Предварителни',
+    puppy: 'Кученце', standard: 'Стандарт', intense: 'Интензивен',
+    frequency: 'Честота (ръчно)',
+    volume: 'Интензивност',
+    info: 'Телефонът ви излъчва високочестотни звуци (15–20 kHz), които кучетата чуват ясно, но повечето хора едва забелязват. Пулсиращият режим може да бъде по-ефективен при упорити кучета. Обхват: 5–10 метра.',
+    ariaStart: 'Пусни звук', ariaStop: 'Спри звук',
+  },
+  ro: {
+    subtitle: 'Respingător de câini cu înaltă frecvență',
+    on: 'PORNIT', off: 'OPRIT',
+    inactive: 'Inactiv',
+    sending: 'Emite',
+    pulsing: 'Pulsează',
+    mode: 'Mod',
+    continuous: 'Continuu', pulse: 'Pulsatoriu',
+    presets: 'Presetări',
+    puppy: 'Cățeluș', standard: 'Standard', intense: 'Intens',
+    frequency: 'Frecvență (manual)',
+    volume: 'Intensitate',
+    info: 'Telefonul dvs. emite sunete de înaltă frecvență (15–20 kHz) pe care câinii le aud clar, dar pe care majoritatea oamenilor abia le percep. Modul pulsatoriu poate fi mai eficient pentru câinii agresivi. Rază: 5–10 metri.',
+    ariaStart: 'Pornește sunetul', ariaStop: 'Oprește sunetul',
+  },
+  id: {
+    subtitle: 'Pengusir Anjing Frekuensi Tinggi',
+    on: 'AKTIF', off: 'MATI',
+    inactive: 'Tidak Aktif',
+    sending: 'Memancarkan',
+    pulsing: 'Berdenyut',
+    mode: 'Mode',
+    continuous: 'Terus-menerus', pulse: 'Berdenyut',
+    presets: 'Praset',
+    puppy: 'Anak Anjing', standard: 'Standar', intense: 'Intens',
+    frequency: 'Frekuensi (manual)',
+    volume: 'Intensitas',
+    info: 'Ponsel Anda memancarkan suara frekuensi tinggi (15–20 kHz) yang anjing dengar dengan jelas tetapi sebagian besar manusia hampir tidak mendengar. Mode berdenyut mungkin lebih efektif untuk anjing yang keras kepala. Jangkauan: 5–10 meter.',
+    ariaStart: 'Mulai suara', ariaStop: 'Hentikan suara',
+  },
+};
+
+export const LANG_META: Record<Lang, { flag: string; label: string }> = {
+  no: { flag: '🇳🇴', label: 'Norsk' },
+  en: { flag: '🇬🇧', label: 'English' },
+  hi: { flag: '🇮🇳', label: 'हिन्दी' },
+  ur: { flag: '🇵🇰', label: 'اردو' },
+  fa: { flag: '🇮🇷', label: 'فارسی' },
+  tr: { flag: '🇹🇷', label: 'Türkçe' },
+  bg: { flag: '🇧🇬', label: 'Български' },
+  ro: { flag: '🇷🇴', label: 'Română' },
+  id: { flag: '🇮🇩', label: 'Indonesia' },
+};
+
+const BROWSER_LANG_MAP: Record<string, Lang> = {
+  no: 'no', nb: 'no', nn: 'no',
+  en: 'en',
+  hi: 'hi',
+  ur: 'ur',
+  fa: 'fa', 'fa-ir': 'fa',
+  tr: 'tr',
+  bg: 'bg',
+  ro: 'ro',
+  id: 'id',
+};
+
+export function detectLang(): Lang {
+  const saved = localStorage.getItem('hundstopp_lang') as Lang | null;
+  if (saved && translations[saved]) return saved;
+
+  const browser = navigator.language?.toLowerCase() ?? '';
+  const primary = browser.split('-')[0];
+  return BROWSER_LANG_MAP[browser] ?? BROWSER_LANG_MAP[primary] ?? 'en';
+}
+
+export function saveLang(lang: Lang) {
+  localStorage.setItem('hundstopp_lang', lang);
+}
