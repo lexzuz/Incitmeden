@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Dog Repeller"
+version = "1.0.0"
+id = "artifacts/dog-repeller"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18510
+
+[services.development]
+run = "pnpm --filter @workspace/dog-repeller run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dog-repeller", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/dog-repeller/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18510"
+BASE_PATH = "/"
