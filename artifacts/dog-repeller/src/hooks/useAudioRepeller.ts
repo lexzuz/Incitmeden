@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 
-export type SoundMode = 'continuous' | 'pulse';
+export type SoundMode = 'continuous' | 'pulse' | 'wildlife';
 
 const FREQUENCY_HZ = 20000; // fixed at max — no slider
 
@@ -21,7 +21,7 @@ function loadNumber(key: string, fallback: number): number {
 function loadMode(): SoundMode {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.mode);
-    if (raw === 'continuous' || raw === 'pulse') return raw;
+    if (raw === 'continuous' || raw === 'pulse' || raw === 'wildlife') return raw;
   } catch {}
   return 'continuous';
 }
@@ -37,8 +37,15 @@ export function useAudioRepeller() {
   const lfoRef = useRef<OscillatorNode | null>(null);
   const lfoGainRef = useRef<GainNode | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
+  // Extra nodes used by wildlife mode (bee swarm oscillators + noise)
+  const extraNodesRef = useRef<AudioNode[]>([]);
 
   const stopSound = useCallback(() => {
+    // Clean up any extra nodes created by wildlife mode
+    extraNodesRef.current.forEach(node => {
+      try { if ('stop' in node) (node as any).stop(); node.disconnect(); } catch {}
+    });
+    extraNodesRef.current = [];
     if (lfoRef.current) {
       try { lfoRef.current.stop(); lfoRef.current.disconnect(); } catch (e) {}
       lfoRef.current = null;
@@ -109,6 +116,57 @@ export function useAudioRepeller() {
       lfo.start();
       lfoRef.current = lfo;
       lfoGainRef.current = lfoGain;
+    } else if (soundMode === 'wildlife') {
+      // Bee swarm synthesis: multiple sawtooth oscillators at bee-wing frequencies
+      // (~200 Hz fundamental) with AM modulation and band-pass noise texture.
+      // Research basis: tigers and elephants avoid active bee swarms (Oxford 2020).
+      const vol = volumePct / 100;
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(200, ctx.currentTime);
+      gain.gain.setValueAtTime(vol * 0.25, ctx.currentTime);
+
+      // AM modulation — makes buzzing feel alive
+      const amLfo = ctx.createOscillator();
+      const amGain = ctx.createGain();
+      amLfo.frequency.setValueAtTime(6, ctx.currentTime);
+      amGain.gain.setValueAtTime(vol * 0.2, ctx.currentTime);
+      amLfo.connect(amGain);
+      amGain.connect(gain.gain);
+      amLfo.start();
+      extraNodesRef.current.push(amLfo, amGain);
+
+      // Three more detuned bee oscillators for swarm width
+      [218, 243, 267].forEach(freq => {
+        const beeOsc = ctx.createOscillator();
+        const beeGain = ctx.createGain();
+        beeOsc.type = 'sawtooth';
+        beeOsc.frequency.setValueAtTime(freq, ctx.currentTime);
+        beeGain.gain.setValueAtTime(vol * 0.14, ctx.currentTime);
+        beeOsc.connect(beeGain);
+        beeGain.connect(analyser);
+        beeOsc.start();
+        extraNodesRef.current.push(beeOsc, beeGain);
+      });
+
+      // Band-pass filtered noise for airy swarm texture
+      const bufSize = ctx.sampleRate * 2;
+      const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuf;
+      noise.loop = true;
+      const bpf = ctx.createBiquadFilter();
+      bpf.type = 'bandpass';
+      bpf.frequency.setValueAtTime(250, ctx.currentTime);
+      bpf.Q.setValueAtTime(1.5, ctx.currentTime);
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(vol * 0.07, ctx.currentTime);
+      noise.connect(bpf);
+      bpf.connect(noiseGain);
+      noiseGain.connect(analyser);
+      noise.start();
+      extraNodesRef.current.push(noise, bpf, noiseGain);
     } else {
       gain.gain.setValueAtTime(volumePct / 100, ctx.currentTime);
     }

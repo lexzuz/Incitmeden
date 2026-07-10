@@ -48,6 +48,9 @@ export interface Translations {
   adSkip: string;
   adSkipIn: string; // "Skip in" (followed by "Ns")
   earphoneWarning: string;
+  wildlife: string;
+  wildlifeActive: string;
+  wildlifeDisclaimer: string;
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -81,6 +84,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'for å bruke Auto-detect i dag',
     adSkip: 'Hopp over', adSkipIn: 'Hopp over om',
     earphoneWarning: 'Ta ut øreproppene — lyden sendes kun gjennom høyttaleren.',
+    wildlife: 'Dyreskrekk 🐝',
+    wildlifeActive: 'Biesvermlyd aktiv',
+    wildlifeDisclaimer: 'Eksperimentell — basert på begrenset forskning. Stol aldri på lyd alene i villdyrterreng. Søk ly og varsle myndighetene umiddelbart.',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -112,6 +118,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'to use Auto-detect today',
     adSkip: 'Skip', adSkipIn: 'Skip in',
     earphoneWarning: 'Remove earphones — sound plays through the speaker only.',
+    wildlife: 'Wildlife 🐝',
+    wildlifeActive: 'Bee swarm active',
+    wildlifeDisclaimer: 'Experimental — based on limited research. Never rely on sound alone in wild animal territory. Seek shelter and alert authorities immediately.',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -143,6 +152,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'आज Auto-detect उपयोग करने के लिए',
     adSkip: 'छोड़ें', adSkipIn: 'में छोड़ें',
     earphoneWarning: 'ईयरफोन निकालें — आवाज़ केवल स्पीकर से निकलती है।',
+    wildlife: 'वन्यजीव 🐝',
+    wildlifeActive: 'मधुमक्खी की आवाज़ सक्रिय',
+    wildlifeDisclaimer: 'प्रयोगात्मक — सीमित शोध पर आधारित। जंगली जानवरों के क्षेत्र में केवल आवाज़ पर निर्भर न रहें। सुरक्षित स्थान पर जाएं और अधिकारियों को तुरंत सूचित करें।',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -174,6 +186,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'آج Auto-detect استعمال کرنے کے لیے',
     adSkip: 'چھوڑیں', adSkipIn: 'میں چھوڑیں',
     earphoneWarning: 'ایئر فون نکالیں — آواز صرف اسپیکر سے آتی ہے۔',
+    wildlife: 'جنگلی 🐝',
+    wildlifeActive: 'مکھیوں کی آواز فعال',
+    wildlifeDisclaimer: 'تجرباتی — محدود تحقیق پر مبنی۔ جنگلی جانوروں کے علاقے میں صرف آواز پر انحصار نہ کریں۔ پناہ لیں اور فوری طور پر حکام کو اطلاع دیں۔',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -205,6 +220,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'برای استفاده از تشخیص خودکار امروز',
     adSkip: 'رد کردن', adSkipIn: 'رد در',
     earphoneWarning: 'هندزفری را بکشید — صدا فقط از بلندگو پخش می‌شود.',
+    wildlife: 'حیات وحش 🐝',
+    wildlifeActive: 'صدای کندوی زنبور فعال',
+    wildlifeDisclaimer: 'آزمایشی — بر اساس تحقیقات محدود. در منطقه حیوانات وحشی هرگز تنها به صدا متکی نشوید. به پناهگاه بروید و فوری مقامات را مطلع کنید.',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -236,6 +254,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'bugün Otomatik algılamayı kullanmak için',
     adSkip: 'Atla', adSkipIn: 'Saniye sonra atla:',
     earphoneWarning: 'Kulaklıkları çıkarın — ses yalnızca hoparlörden çıkar.',
+    wildlife: 'Yaban Hayatı 🐝',
+    wildlifeActive: 'Arı sürüsü sesi aktif',
+    wildlifeDisclaimer: 'Deneysel — sınırlı araştırmaya dayalı. Vahşi hayvan bölgelerinde yalnızca sese güvenmeyin. Hemen sığınak bulun ve yetkilileri uyarın.',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -267,6 +288,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'за да използвате Авто-засичане днес',
     adSkip: 'Пропусни', adSkipIn: 'Пропусни след',
     earphoneWarning: 'Извадете слушалките — звукът излиза само от високоговорителя.',
+    wildlife: 'Диви животни 🐝',
+    wildlifeActive: 'Звук на рояк пчели активен',
+    wildlifeDisclaimer: 'Експериментален — базиран на ограничени изследвания. Никога не разчитайте само на звук в зони с диви животни. Потърсете укритие и незабавно уведомете властите.',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -298,6 +322,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'pentru a folosi Detectarea auto azi',
     adSkip: 'Sari', adSkipIn: 'Sari în',
     earphoneWarning: 'Scoateți căștile — sunetul iese doar prin difuzor.',
+    wildlife: 'Animale sălbatice 🐝',
+    wildlifeActive: 'Sunet de roi activ',
+    wildlifeDisclaimer: 'Experimental — bazat pe cercetări limitate. Nu vă bazați niciodată doar pe sunet în zonele cu animale sălbatice. Adăpostiți-vă și alertați imediat autoritățile.',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -329,6 +356,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'untuk menggunakan Deteksi otomatis hari ini',
     adSkip: 'Lewati', adSkipIn: 'Lewati dalam',
     earphoneWarning: 'Lepas earphone — suara hanya keluar dari speaker.',
+    wildlife: 'Satwa Liar 🐝',
+    wildlifeActive: 'Suara kawanan lebah aktif',
+    wildlifeDisclaimer: 'Eksperimental — berdasarkan penelitian terbatas. Jangan pernah mengandalkan suara saja di wilayah satwa liar. Cari perlindungan dan segera hubungi pihak berwenang.',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -360,6 +390,9 @@ export const translations: Record<Lang, Translations> = {
     adWatchSubtitle: 'لاستخدام الكشف التلقائي اليوم',
     adSkip: 'تخطي', adSkipIn: 'تخطي في',
     earphoneWarning: 'أزل سماعات الأذن — الصوت يخرج من مكبر الصوت فقط.',
+    wildlife: 'حياة برية 🐝',
+    wildlifeActive: 'صوت سرب النحل نشط',
+    wildlifeDisclaimer: 'تجريبي — مبني على أبحاث محدودة. لا تعتمد على الصوت وحده في مناطق الحيوانات البرية. ابحث عن مأوى وأبلغ السلطات فوراً.',
   },
 };
 

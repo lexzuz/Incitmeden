@@ -228,7 +228,8 @@ export default function Home() {
             <AudioMeter analyserRef={analyserRef} isActive={isActive} />
             <span className={`text-lg font-bold tracking-wide transition-colors duration-300 ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
               {isActive
-                ? `${mode === 'pulse' ? t.pulsing : t.sending}: 20 kHz`
+                ? mode === 'wildlife' ? t.wildlifeActive
+                  : `${mode === 'pulse' ? t.pulsing : t.sending}: 20 kHz`
                 : t.inactive}
             </span>
           </div>
@@ -358,6 +359,21 @@ export default function Home() {
                 </button>
               ))}
             </div>
+            {/* Wildlife mode — full-width, distinct amber style */}
+            <button onClick={() => setMode('wildlife')}
+              className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 border
+                ${mode === 'wildlife'
+                  ? 'bg-amber-500 text-black border-amber-400 shadow-[0_0_16px_rgba(245,158,11,0.35)]'
+                  : 'bg-card text-muted-foreground border-border hover:border-amber-500/40'}`}>
+              {t.wildlife}
+            </button>
+            {/* Experimental disclaimer shown only when wildlife mode is active */}
+            {mode === 'wildlife' && (
+              <div className="flex items-start gap-2 bg-red-500/10 border border-red-500/25 rounded-xl px-3.5 py-2.5 mt-1">
+                <AlertCircle className="w-3.5 h-3.5 text-red-400 mt-0.5 shrink-0" />
+                <p className="text-[10px] text-red-300/90 leading-relaxed font-medium">{t.wildlifeDisclaimer}</p>
+              </div>
+            )}
           </div>
 
           {/* Volume */}
@@ -373,11 +389,13 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Earphone warning */}
-        <div className="w-full flex items-start gap-2 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3.5 py-2.5 mb-3">
-          <span className="text-amber-400 text-base leading-none mt-0.5">🎧</span>
-          <p className="text-[11px] text-amber-300/90 leading-relaxed font-medium">{t.earphoneWarning}</p>
-        </div>
+        {/* Earphone warning — not relevant in wildlife mode (audible sound, headphones fine) */}
+        {mode !== 'wildlife' && (
+          <div className="w-full flex items-start gap-2 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3.5 py-2.5 mb-3">
+            <span className="text-amber-400 text-base leading-none mt-0.5">🎧</span>
+            <p className="text-[11px] text-amber-300/90 leading-relaxed font-medium">{t.earphoneWarning}</p>
+          </div>
+        )}
 
         {/* Footer */}
         <div className="mt-2 mb-4 w-full text-center px-2">
