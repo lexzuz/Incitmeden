@@ -33,6 +33,29 @@ function isStandalone(): boolean {
 
 // Key to remember when the user dismissed the prompt
 const DISMISSED_KEY = 'hundstopp_install_dismissed';
+// 30 days in seconds
+const COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
+
+function getCookieDismissed(): boolean {
+  try {
+    return document.cookie.split(';').some(
+      c => c.trim().startsWith(DISMISSED_KEY + '=1')
+    );
+  } catch { return false; }
+}
+
+function setCookieDismissed(): void {
+  try {
+    document.cookie = `${DISMISSED_KEY}=1; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Strict`;
+  } catch {}
+}
+
+function isDismissed(): boolean {
+  try {
+    if (localStorage.getItem(DISMISSED_KEY) === '1') return true;
+  } catch {}
+  return getCookieDismissed();
+}
 
 export default function InstallPrompt({ strings, isRTL, hasUsedRepeller }: InstallPromptProps) {
   // The captured beforeinstallprompt event (Android/Chrome)
@@ -42,9 +65,7 @@ export default function InstallPrompt({ strings, isRTL, hasUsedRepeller }: Insta
   } | null>(null);
 
   const [showIOSHint, setShowIOSHint] = useState(false);
-  const [dismissed, setDismissed] = useState(() => {
-    try { return localStorage.getItem(DISMISSED_KEY) === '1'; } catch { return false; }
-  });
+  const [dismissed, setDismissed] = useState(() => isDismissed());
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
@@ -91,6 +112,7 @@ export default function InstallPrompt({ strings, isRTL, hasUsedRepeller }: Insta
   const handleDismiss = () => {
     setDismissed(true);
     try { localStorage.setItem(DISMISSED_KEY, '1'); } catch {}
+    setCookieDismissed();
   };
 
   // Nothing to show
