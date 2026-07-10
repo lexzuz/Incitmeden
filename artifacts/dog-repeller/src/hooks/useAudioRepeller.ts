@@ -278,5 +278,7 @@ export function useAudioRepeller() {
     setFrequency, setVolume, setMode,
     toggleSound, stopSound, startEmitting, primeAudioContext,
     analyserRef,
+    // Exposed so tests can simulate oscillator loss (watchdog coverage)
+    oscillatorRef,
   };
 }
