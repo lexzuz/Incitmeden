@@ -31,6 +31,10 @@ export interface Translations {
   permissionDenied: string;
   requesting: string;
   silenceLabel: string; // "Stop after silence:"
+  // Pending mic activation (restored from last session)
+  activateMicPrompt: string;
+  activateMicButton: string;
+  activateMicDismiss: string;
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -52,6 +56,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'Lytter etter bjeffing...', barkDetected: 'Bjeffing oppdaget! 🐕',
     permissionDenied: 'Mikrofontilgang nektet', requesting: 'Ber om mikrofon...',
     silenceLabel: 'Slå av etter stillhet:',
+    activateMicPrompt: 'Auto-deteksjon var på sist — trykk for å aktivere mikrofon',
+    activateMicButton: 'Aktiver mikrofon', activateMicDismiss: 'Ikke nå',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -71,6 +77,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'Listening for barking...', barkDetected: 'Bark detected! 🐕',
     permissionDenied: 'Microphone access denied', requesting: 'Requesting microphone...',
     silenceLabel: 'Stop after silence:',
+    activateMicPrompt: 'Auto-detect was on last time — tap to activate microphone',
+    activateMicButton: 'Activate microphone', activateMicDismiss: 'Not now',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -90,6 +98,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'भौंकने की आवाज़ सुन रहा है...', barkDetected: 'भौंकना पकड़ा! 🐕',
     permissionDenied: 'माइक्रोफ़ोन अनुमति नहीं मिली', requesting: 'माइक्रोफ़ोन मांग रहा है...',
     silenceLabel: 'चुप्पी के बाद बंद करें:',
+    activateMicPrompt: 'पिछली बार ऑटो-डिटेक्ट चालू था — माइक्रोफ़ोन चालू करने के लिए टैप करें',
+    activateMicButton: 'माइक्रोफ़ोन चालू करें', activateMicDismiss: 'अभी नहीं',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -109,6 +119,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'بھونکنے کی آواز سن رہا ہے...', barkDetected: 'بھونکنا پکڑا! 🐕',
     permissionDenied: 'مائکروفون رسائی سے انکار', requesting: 'مائکروفون مانگ رہا ہے...',
     silenceLabel: 'خاموشی کے بعد بند کریں:',
+    activateMicPrompt: 'پچھلی بار آٹو-ڈیٹیکٹ آن تھا — مائکروفون چالو کرنے کے لیے ٹیپ کریں',
+    activateMicButton: 'مائکروفون چالو کریں', activateMicDismiss: 'ابھی نہیں',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -128,6 +140,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'در حال گوش دادن به پارس...', barkDetected: 'پارس شناسایی شد! 🐕',
     permissionDenied: 'دسترسی به میکروفون رد شد', requesting: 'درخواست میکروفون...',
     silenceLabel: 'پس از سکوت خاموش شود:',
+    activateMicPrompt: 'دفعه قبل تشخیص خودکار روشن بود — برای فعال‌سازی میکروفون ضربه بزنید',
+    activateMicButton: 'فعال‌سازی میکروفون', activateMicDismiss: 'نه الان',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -147,6 +161,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'Havlama dinleniyor...', barkDetected: 'Havlama algılandı! 🐕',
     permissionDenied: 'Mikrofon erişimi reddedildi', requesting: 'Mikrofon isteniyor...',
     silenceLabel: 'Sessizlikte durdur:',
+    activateMicPrompt: 'Otomatik algılama son seferinde açıktı — mikrofonu etkinleştirmek için dokunun',
+    activateMicButton: 'Mikrofonu etkinleştir', activateMicDismiss: 'Şimdi değil',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -166,6 +182,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'Слуша за лай...', barkDetected: 'Лай открит! 🐕',
     permissionDenied: 'Достъпът до микрофон е отказан', requesting: 'Заявка за микрофон...',
     silenceLabel: 'Спри след тишина:',
+    activateMicPrompt: 'Авто-засичането беше включено — натиснете за активиране на микрофона',
+    activateMicButton: 'Активирай микрофон', activateMicDismiss: 'Не сега',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -185,6 +203,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'Ascultă lătratul...', barkDetected: 'Lătrat detectat! 🐕',
     permissionDenied: 'Acces microfon refuzat', requesting: 'Se solicită microfonul...',
     silenceLabel: 'Oprește după tăcere:',
+    activateMicPrompt: 'Detectarea automată era activă — atingeți pentru a activa microfonul',
+    activateMicButton: 'Activează microfonul', activateMicDismiss: 'Nu acum',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -204,6 +224,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'Mendengarkan gonggongan...', barkDetected: 'Gonggongan terdeteksi! 🐕',
     permissionDenied: 'Akses mikrofon ditolak', requesting: 'Meminta mikrofon...',
     silenceLabel: 'Hentikan setelah sunyi:',
+    activateMicPrompt: 'Deteksi otomatis aktif terakhir kali — ketuk untuk mengaktifkan mikrofon',
+    activateMicButton: 'Aktifkan mikrofon', activateMicDismiss: 'Nanti saja',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -223,6 +245,8 @@ export const translations: Record<Lang, Translations> = {
     listening: 'يستمع لنباح الكلاب...', barkDetected: 'تم اكتشاف النباح! 🐕',
     permissionDenied: 'تم رفض الوصول إلى الميكروفون', requesting: 'طلب الوصول إلى الميكروفون...',
     silenceLabel: 'إيقاف بعد الصمت:',
+    activateMicPrompt: 'كان الكشف التلقائي مفعلاً — اضغط لتفعيل الميكروفون',
+    activateMicButton: 'تفعيل الميكروفون', activateMicDismiss: 'ليس الآن',
   },
 };
 

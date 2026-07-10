@@ -5,7 +5,9 @@ import { useLanguage } from '../hooks/useLanguage';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { LANG_META, type Lang } from '../i18n/translations';
 import AudioMeter from '../components/AudioMeter';
-import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle } from 'lucide-react';
+import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic } from 'lucide-react';
+
+const AUTO_DETECT_KEY = 'repeller_autodetect';
 
 const LANGS = Object.keys(LANG_META) as Lang[];
 
@@ -34,19 +36,48 @@ export default function Home() {
 
   const isAutoOn = detectorState === 'listening' || detectorState === 'detected' || detectorState === 'requesting';
 
+  // If auto-detect was on last session, show a tap-to-activate prompt instead
+  // of silently starting the mic (browsers require a user gesture).
+  const [pendingAutoActivation, setPendingAutoActivation] = useState<boolean>(() => {
+    try { return localStorage.getItem(AUTO_DETECT_KEY) === 'true'; } catch { return false; }
+  });
+
   // Hold a screen wake lock while the repeller is active OR auto-detect is
   // listening — prevents Android from dimming/suspending the audio process.
   useWakeLock(isActive || isAutoOn);
+
+  // Write preference only on explicit user actions, never from runtime state.
+  // This prevents the initial idle→false transition from wiping a saved "true".
+  const saveAutoDetectPref = useCallback((on: boolean) => {
+    try { localStorage.setItem(AUTO_DETECT_KEY, String(on)); } catch {}
+  }, []);
 
   const handleAutoToggle = useCallback(() => {
     if (isAutoOn) {
       stopListening();
       stopSound();
+      saveAutoDetectPref(false);
     } else {
+      setPendingAutoActivation(false);
+      saveAutoDetectPref(true);
       primeAudioContext();
       startListening();
     }
-  }, [isAutoOn, stopListening, stopSound, primeAudioContext, startListening]);
+  }, [isAutoOn, stopListening, stopSound, saveAutoDetectPref, primeAudioContext, startListening]);
+
+  // Called when the user taps the pending-activation banner
+  const handleActivateMic = useCallback(() => {
+    setPendingAutoActivation(false);
+    saveAutoDetectPref(true);
+    primeAudioContext();
+    startListening();
+  }, [saveAutoDetectPref, primeAudioContext, startListening]);
+
+  // User explicitly dismisses — record intent so prompt doesn't reappear
+  const handleDismissPending = useCallback(() => {
+    setPendingAutoActivation(false);
+    saveAutoDetectPref(false);
+  }, [saveAutoDetectPref]);
 
   // When auto-detect is on, the big button only stops/starts the repeller sound —
   // the bark detector keeps listening and will restart the repeller on next bark.
@@ -110,6 +141,32 @@ export default function Home() {
             {t.subtitle}
           </p>
         </div>
+
+        {/* Pending mic-activation banner (shown when auto-detect was on last session) */}
+        {pendingAutoActivation && !isAutoOn && (
+          <div className="w-full mt-4 rounded-2xl border border-primary/50 bg-primary/10 p-4 flex flex-col gap-3 shadow-[0_0_20px_rgba(255,183,3,0.12)]">
+            <div className="flex items-start gap-3">
+              <Mic className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+              <p className="text-sm font-bold text-foreground leading-snug">
+                {t.activateMicPrompt}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={handleActivateMic}
+                className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest shadow-[0_0_12px_rgba(255,183,3,0.3)] active:scale-95 transition-transform"
+              >
+                {t.activateMicButton}
+              </button>
+              <button
+                onClick={handleDismissPending}
+                className="px-4 py-2.5 rounded-xl bg-card border border-border text-xs font-bold text-muted-foreground active:scale-95 transition-transform"
+              >
+                {t.activateMicDismiss}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Main button */}
         <div className="flex-1 flex flex-col items-center justify-center w-full">

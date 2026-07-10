@@ -2,11 +2,34 @@ import { useRef, useState, useCallback, useEffect } from 'react';
 
 export type SoundMode = 'continuous' | 'pulse';
 
+const STORAGE_KEYS = {
+  frequency: 'repeller_frequency',
+  volume: 'repeller_volume',
+  mode: 'repeller_mode',
+} as const;
+
+function loadNumber(key: string, fallback: number): number {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : fallback;
+  } catch { return fallback; }
+}
+
+function loadMode(): SoundMode {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.mode);
+    if (raw === 'continuous' || raw === 'pulse') return raw;
+  } catch {}
+  return 'continuous';
+}
+
 export function useAudioRepeller() {
   const [isActive, setIsActive] = useState(false);
-  const [frequency, setFrequency] = useState(18000);
-  const [volume, setVolume] = useState(80);
-  const [mode, setMode] = useState<SoundMode>('continuous');
+  const [frequency, setFrequency] = useState(() => loadNumber(STORAGE_KEYS.frequency, 18000));
+  const [volume, setVolume] = useState(() => loadNumber(STORAGE_KEYS.volume, 80));
+  const [mode, setMode] = useState<SoundMode>(loadMode);
 
   const audioContextRef = useRef<AudioContext | null>(null);
   const oscillatorRef = useRef<OscillatorNode | null>(null);
@@ -108,6 +131,17 @@ export function useAudioRepeller() {
       startSound(frequency, volume, mode);
     }
   }, [isActive, frequency, volume, mode, startSound, stopSound]);
+
+  // Persist settings to localStorage
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEYS.frequency, String(frequency)); } catch {}
+  }, [frequency]);
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEYS.volume, String(volume)); } catch {}
+  }, [volume]);
+  useEffect(() => {
+    try { localStorage.setItem(STORAGE_KEYS.mode, mode); } catch {}
+  }, [mode]);
 
   // Update frequency smoothly
   useEffect(() => {
