@@ -33,8 +33,9 @@ function isStandalone(): boolean {
 
 // Key to remember when the user dismissed the prompt
 const DISMISSED_KEY = 'hundstopp_install_dismissed';
-// 30 days in seconds
-const COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
+// 30 days
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const COOKIE_MAX_AGE = 30 * 24 * 60 * 60; // seconds
 
 function getCookieDismissed(): boolean {
   try {
@@ -52,7 +53,21 @@ function setCookieDismissed(): void {
 
 function isDismissed(): boolean {
   try {
-    if (localStorage.getItem(DISMISSED_KEY) === '1') return true;
+    const raw = localStorage.getItem(DISMISSED_KEY);
+    if (raw) {
+      const ts = Number(raw);
+      if (Number.isFinite(ts) && ts > 1_000_000_000_000) {
+        // Timestamp format — check 30-day expiry
+        if (Date.now() - ts < THIRTY_DAYS_MS) return true;
+        localStorage.removeItem(DISMISSED_KEY); // expired
+        return getCookieDismissed();
+      }
+      // Legacy '1' value — migrate to timestamp so it expires 30 days from now
+      if (raw === '1') {
+        localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+        return true;
+      }
+    }
   } catch {}
   return getCookieDismissed();
 }
@@ -111,7 +126,7 @@ export default function InstallPrompt({ strings, isRTL, hasUsedRepeller }: Insta
 
   const handleDismiss = () => {
     setDismissed(true);
-    try { localStorage.setItem(DISMISSED_KEY, '1'); } catch {}
+    try { localStorage.setItem(DISMISSED_KEY, String(Date.now())); } catch {}
     setCookieDismissed();
   };
 

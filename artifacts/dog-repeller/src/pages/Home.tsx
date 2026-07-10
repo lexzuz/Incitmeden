@@ -22,6 +22,31 @@ const STRIPE_PAYMENT_URL = 'https://buy.stripe.com/REPLACE_WITH_YOUR_LINK';
 const AUTO_DETECT_KEY = 'repeller_autodetect';
 const MIC_DENIED_DISMISSED_KEY = 'repeller_mic_denied_dismissed';
 const AD_GRACE_EXPIRED_DISMISSED_KEY = 'repeller_ad_grace_expired_dismissed';
+
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Read a dismissal key that stores a Unix-ms timestamp. Returns false if missing or expired. */
+function readDismissed(key: string): boolean {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return false;
+    // Legacy boolean value — migrate to timestamp so it expires 30 days from now
+    if (raw === 'true') {
+      localStorage.setItem(key, String(Date.now()));
+      return true;
+    }
+    const ts = Number(raw);
+    if (!Number.isFinite(ts)) return false;
+    if (Date.now() - ts < THIRTY_DAYS_MS) return true;
+    localStorage.removeItem(key); // expired
+    return false;
+  } catch { return false; }
+}
+
+/** Write a dismissal timestamp for the given key. */
+function writeDismissed(key: string): void {
+  try { localStorage.setItem(key, String(Date.now())); } catch {}
+}
 const LANGS = Object.keys(LANG_META) as Lang[];
 
 export default function Home() {
@@ -75,24 +100,24 @@ export default function Home() {
     () => !readIsPremium() && readAdGraceExpired()
   );
 
-  const [adGraceExpiredDismissed, setAdGraceExpiredDismissed] = useState<boolean>(() => {
-    try { return localStorage.getItem(AD_GRACE_EXPIRED_DISMISSED_KEY) === 'true'; } catch { return false; }
-  });
+  const [adGraceExpiredDismissed, setAdGraceExpiredDismissed] = useState<boolean>(
+    () => readDismissed(AD_GRACE_EXPIRED_DISMISSED_KEY)
+  );
 
   const handleDismissAdGraceExpired = useCallback(() => {
     setAdGraceExpiredDismissed(true);
-    try { localStorage.setItem(AD_GRACE_EXPIRED_DISMISSED_KEY, 'true'); } catch {}
+    writeDismissed(AD_GRACE_EXPIRED_DISMISSED_KEY);
   }, []);
 
   const [showAdModal, setShowAdModal] = useState(false);
 
-  const [micDeniedDismissed, setMicDeniedDismissed] = useState<boolean>(() => {
-    try { return localStorage.getItem(MIC_DENIED_DISMISSED_KEY) === 'true'; } catch { return false; }
-  });
+  const [micDeniedDismissed, setMicDeniedDismissed] = useState<boolean>(
+    () => readDismissed(MIC_DENIED_DISMISSED_KEY)
+  );
 
   const handleDismissMicDenied = useCallback(() => {
     setMicDeniedDismissed(true);
-    try { localStorage.setItem(MIC_DENIED_DISMISSED_KEY, 'true'); } catch {}
+    writeDismissed(MIC_DENIED_DISMISSED_KEY);
   }, []);
 
   useWakeLock(isActive || isAutoOn);

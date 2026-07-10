@@ -39,6 +39,8 @@ export function useAudioRepeller() {
   const analyserRef = useRef<AnalyserNode | null>(null);
   // Extra nodes used by wildlife mode (bee swarm oscillators + noise)
   const extraNodesRef = useRef<AudioNode[]>([]);
+  // Guard against concurrent startSound calls (rapid double-tap)
+  const isStartingRef = useRef(false);
 
   const stopSound = useCallback(() => {
     // Clean up any extra nodes created by wildlife mode
@@ -67,6 +69,10 @@ export function useAudioRepeller() {
   }, []);
 
   const startSound = useCallback((frequencyHz: number, volumePct: number, soundMode: SoundMode) => {
+    // #33 — prevent silent double-start from rapid taps before state updates
+    if (isStartingRef.current) return;
+    isStartingRef.current = true;
+
     if (!audioContextRef.current) {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
       audioContextRef.current = new AudioContextClass();
@@ -180,6 +186,7 @@ export function useAudioRepeller() {
     gainNodeRef.current = gain;
     analyserRef.current = analyser;
     setIsActive(true);
+    isStartingRef.current = false;
   }, []);
 
   const toggleSound = useCallback(() => {
@@ -220,6 +227,27 @@ export function useAudioRepeller() {
     if (isActive) startSound(frequency, volume, mode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
+
+  // #32 — iOS hides the tab → AudioContext suspends, graph may be killed.
+  // visibilitychange fires immediately when the user returns; resume + rebuild there
+  // rather than waiting for the next 5 s watchdog tick.
+  useEffect(() => {
+    if (!isActive) return;
+    const handleVisible = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const ctx = audioContextRef.current;
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        try { await ctx.resume(); } catch {}
+      }
+      if (!oscillatorRef.current) {
+        startSound(frequency, volume, mode);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisible);
+    return () => document.removeEventListener('visibilitychange', handleVisible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isActive, frequency, volume, mode]);
 
   // AudioContext watchdog — every 10 s, check two independent failure modes:
   //   1. Context suspended (Android screen-dim / battery saver) → resume it
