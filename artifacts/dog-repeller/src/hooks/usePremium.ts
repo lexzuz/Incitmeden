@@ -45,6 +45,15 @@ export function usePremium() {
     setAdGraceHoursLeft(computeAdGraceHours());
   }, []);
 
+  // Keep the countdown live: tick every minute and on tab-restore
+  useEffect(() => {
+    const tick = () => setAdGraceHoursLeft(computeAdGraceHours());
+    const id = setInterval(tick, 60_000);
+    const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
+  }, []);
+
   const [daysRemaining, setDaysRemaining] = useState<number>(() => {
     try {
       const raw = localStorage.getItem(PREMIUM_EXPIRY_KEY);
