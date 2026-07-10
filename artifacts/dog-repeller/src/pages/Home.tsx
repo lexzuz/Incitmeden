@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useAudioRepeller, SoundMode } from '../hooks/useAudioRepeller';
 import { useBarkDetector } from '../hooks/useBarkDetector';
 import { useLanguage } from '../hooks/useLanguage';
@@ -29,6 +29,13 @@ export default function Home() {
 
   const { isPremium, daysRemaining, adGraceHoursLeft, refreshAdGrace } = usePremium();
   const [hasUsedRepeller, setHasUsedRepeller] = useState(false);
+  // Delay install nudge 4 s after first active use so it doesn't pop up instantly
+  const [showInstallNudge, setShowInstallNudge] = useState(false);
+  useEffect(() => {
+    if (!hasUsedRepeller) return;
+    const tid = setTimeout(() => setShowInstallNudge(true), 4000);
+    return () => clearTimeout(tid);
+  }, [hasUsedRepeller]);
 
   const {
     isActive, frequency, volume, mode,
@@ -93,12 +100,14 @@ export default function Home() {
       saveAutoDetectPref(true);
       primeAudioContext();
       startListening();
+      setHasUsedRepeller(true);
     } else {
       // Free: check 24 h grace since last ad view
       if (readIsWithinAdGrace()) {
         setPendingAutoActivation(false);
         primeAudioContext();
         startListening();
+        setHasUsedRepeller(true);
       } else {
         // Must watch ad first
         setShowAdModal(true);
@@ -114,6 +123,7 @@ export default function Home() {
     setAdGraceExpiredHint(false);
     primeAudioContext();
     startListening();
+    setHasUsedRepeller(true);
   }, [primeAudioContext, startListening, refreshAdGrace]);
 
   // "Tap to activate mic" banner (restored from last session)
@@ -122,6 +132,7 @@ export default function Home() {
     saveAutoDetectPref(true);
     primeAudioContext();
     startListening();
+    setHasUsedRepeller(true);
   }, [saveAutoDetectPref, primeAudioContext, startListening]);
 
   const handleDismissPending = useCallback(() => {
@@ -497,7 +508,7 @@ export default function Home() {
             iosInstallHint:     t.iosInstallHint,
           }}
           isRTL={isRTL}
-          hasUsedRepeller={hasUsedRepeller}
+          hasUsedRepeller={showInstallNudge}
         />
 
         {/* Footer */}
