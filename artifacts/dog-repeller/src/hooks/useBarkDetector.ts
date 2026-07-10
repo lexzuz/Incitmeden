@@ -46,13 +46,50 @@ export function useBarkDetector({
   const silenceDelayRef  = useRef(silenceDelay);
   useEffect(() => { silenceDelayRef.current = silenceDelay; }, [silenceDelay]);
 
-  // Keep a live ref to state so the watchdog interval can read it without stale closures
+  // Keep a live ref to state so the watchdog interval and track handlers
+  // can read it without stale closures.
   const stateRef = useRef<DetectorState>('idle');
   useEffect(() => { stateRef.current = state; }, [state]);
+
+  // ── Track-ended recovery ────────────────────────────────────────────────
+  // Guards against concurrent re-acquisition attempts (e.g. two tracks end
+  // within milliseconds of each other).
+  const reacquiringRef = useRef(false);
+
+  // Tracks the {track, handler} pairs currently registered so we can remove
+  // them on cleanup or when swapping to a new stream.
+  const trackListenersRef = useRef<Array<{ track: MediaStreamTrack; handler: () => void }>>([]);
+
+  // Stable ref that always points to the current reacquireMic implementation.
+  // Needed so track 'ended' event handlers can invoke it without capturing a
+  // stale closure.
+  const reacquireMicRef = useRef<() => Promise<void>>(async () => {});
+
+  const detachTrackListeners = useCallback(() => {
+    for (const { track, handler } of trackListenersRef.current) {
+      track.removeEventListener('ended', handler);
+    }
+    trackListenersRef.current = [];
+  }, []);
+
+  const attachTrackListeners = useCallback((stream: MediaStream) => {
+    for (const track of stream.getAudioTracks()) {
+      const handler = () => {
+        // Only attempt re-acquisition while the detector is actively running.
+        const s = stateRef.current;
+        if (s === 'listening' || s === 'detected') {
+          reacquireMicRef.current();
+        }
+      };
+      track.addEventListener('ended', handler);
+      trackListenersRef.current.push({ track, handler });
+    }
+  }, []);
 
   const cleanup = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
     if (silenceTimer.current) clearTimeout(silenceTimer.current);
+    detachTrackListeners();
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(t => t.stop());
       streamRef.current = null;
@@ -64,13 +101,65 @@ export function useBarkDetector({
     analyserRef.current = null;
     isBarkingRef.current = false;
     consecutiveRef.current = 0;
+    reacquiringRef.current = false;
     setMicLevel(0);
-  }, []);
+  }, [detachTrackListeners]);
 
   const stopListening = useCallback(() => {
     cleanup();
     setState('idle');
   }, [cleanup]);
+
+  // Re-acquires the microphone after the OS has revoked or released the track
+  // (e.g. incoming call on Android). Reconnects a new MediaStreamSource to the
+  // existing AudioContext and AnalyserNode so the detect RAF loop keeps running
+  // without interruption and repeller state is preserved.
+  const reacquireMic = useCallback(async () => {
+    if (reacquiringRef.current) return;
+    reacquiringRef.current = true;
+
+    // Drop old listeners and stream, keep AudioContext + analyser alive.
+    detachTrackListeners();
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(t => t.stop());
+      streamRef.current = null;
+    }
+
+    try {
+      const newStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+
+      const ctx     = audioCtxRef.current;
+      const analyser = analyserRef.current;
+
+      // Bail out if the detector was stopped while we were awaiting getUserMedia.
+      if (!ctx || !analyser || ctx.state === 'closed') {
+        newStream.getTracks().forEach(t => t.stop());
+        reacquiringRef.current = false;
+        return;
+      }
+
+      streamRef.current = newStream;
+      if (ctx.state === 'suspended') await ctx.resume();
+
+      // Connect the fresh stream to the existing analyser — the detect loop
+      // reads from analyserRef and sees real audio data again immediately.
+      const newSource = ctx.createMediaStreamSource(newStream);
+      newSource.connect(analyser);
+
+      // Watch this new stream's tracks for future interruptions.
+      attachTrackListeners(newStream);
+    } catch {
+      // Permission was revoked or no device available — let the user know.
+      cleanup();
+      setState('denied');
+      return;
+    }
+
+    reacquiringRef.current = false;
+  }, [detachTrackListeners, attachTrackListeners, cleanup]);
+
+  // Keep the ref in sync so event handlers always invoke the latest version.
+  useEffect(() => { reacquireMicRef.current = reacquireMic; }, [reacquireMic]);
 
   const startListening = useCallback(async () => {
     setState('requesting');
@@ -91,6 +180,10 @@ export function useBarkDetector({
       const source = ctx.createMediaStreamSource(stream);
       source.connect(analyser);
       // NOT connected to destination → no echo / feedback
+
+      // Listen for the OS revoking the mic track (incoming call, permission
+      // revoked mid-session, etc.).
+      attachTrackListeners(stream);
 
       const binCount = analyser.frequencyBinCount; // 1024
       const hzPerBin = ctx.sampleRate / analyser.fftSize;
@@ -158,7 +251,7 @@ export function useBarkDetector({
       cleanup();
       setState('denied');
     }
-  }, [threshold, silenceDelay, onBarkDetected, onSilence, cleanup]);
+  }, [threshold, silenceDelay, onBarkDetected, onSilence, cleanup, attachTrackListeners]);
 
   // AudioContext watchdog — every 10 s, resume the detector's AudioContext if Android
   // suspended it while the detector is actively listening or has detected a bark.
