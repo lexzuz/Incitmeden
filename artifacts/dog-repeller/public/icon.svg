@@ -1,0 +1,28 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" rx="112" fill="#FF3C00"/>
+  <!-- Sound waves -->
+  <path d="M290 160 Q340 210 340 256 Q340 302 290 352" stroke="white" stroke-width="22" stroke-linecap="round" fill="none"/>
+  <path d="M322 128 Q390 192 390 256 Q390 320 322 384" stroke="white" stroke-width="22" stroke-linecap="round" fill="none" opacity="0.7"/>
+  <path d="M354 96 Q440 174 440 256 Q440 338 354 416" stroke="white" stroke-width="22" stroke-linecap="round" fill="none" opacity="0.4"/>
+  <!-- Dog silhouette -->
+  <!-- Body -->
+  <ellipse cx="190" cy="285" rx="72" ry="52" fill="white"/>
+  <!-- Head -->
+  <circle cx="190" cy="218" r="42" fill="white"/>
+  <!-- Ear left -->
+  <ellipse cx="162" cy="195" rx="16" ry="24" fill="white" transform="rotate(-15 162 195)"/>
+  <!-- Ear right -->
+  <ellipse cx="218" cy="195" rx="16" ry="24" fill="white" transform="rotate(15 218 195)"/>
+  <!-- Snout -->
+  <ellipse cx="200" cy="232" rx="18" ry="13" fill="#FF3C00"/>
+  <!-- Nose -->
+  <ellipse cx="200" cy="224" rx="9" ry="6" fill="#1a0a00"/>
+  <!-- Eye -->
+  <circle cx="178" cy="212" r="5" fill="#1a0a00"/>
+  <!-- Tail -->
+  <path d="M258 270 Q295 245 300 215 Q305 195 285 195" stroke="white" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <!-- Legs -->
+  <rect x="155" y="325" width="20" height="38" rx="10" fill="white"/>
+  <rect x="185" y="330" width="20" height="38" rx="10" fill="white"/>
+  <rect x="212" y="325" width="20" height="38" rx="10" fill="white"/>
+</svg>
