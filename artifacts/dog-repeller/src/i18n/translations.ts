@@ -60,6 +60,7 @@ export interface Translations {
   micDeniedDesktop: string;
   micDeniedDesktopFirefox: string;
   micDeniedRetry: string;
+  micDeniedDismiss: string;
   // Ad grace countdown
   adGraceRemaining: string;
   // Shown when free user's grace has expired and auto-detect can't restore
@@ -124,6 +125,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'Klikk på lås-ikonet i adressefeltet → Nettstedstillatelser → Mikrofon → Tillat',
     micDeniedDesktopFirefox: 'Klikk mikrofonikonet i adressefeltet → Tillat; eller Innstillinger → Personvern og sikkerhet → Mikrofon',
     micDeniedRetry: 'Prøv igjen',
+    micDeniedDismiss: 'Skjul dette tipset',
     adGraceRemaining: 'Annonse-fri i:',
     adGraceExpiredNote: 'Annonsetilgangen er utløpt — se en kort annonse for å aktivere Auto-detect igjen',
     installPromptTitle: 'Legg til på startskjermen',
@@ -182,6 +184,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'Click the lock icon in the address bar → Site settings → Microphone → Allow',
     micDeniedDesktopFirefox: 'Click the microphone icon in the address bar → Allow; or go to Settings → Privacy & Security → Microphone',
     micDeniedRetry: 'Try again',
+    micDeniedDismiss: 'Hide this tip',
     adGraceRemaining: 'Ad-free for:',
     adGraceExpiredNote: 'Your ad access has expired — watch a short ad to re-enable auto-detect',
     installPromptTitle: 'Add to Home Screen',
@@ -240,6 +243,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'एड्रेस बार में ताला आइकन क्लिक करें → साइट सेटिंग्स → माइक्रोफ़ोन → अनुमति दें',
     micDeniedDesktopFirefox: 'एड्रेस बार में माइक्रोफ़ोन आइकन क्लिक करें → अनुमति दें; या सेटिंग्स → गोपनीयता और सुरक्षा → माइक्रोफ़ोन',
     micDeniedRetry: 'फिर कोशिश करें',
+    micDeniedDismiss: 'यह सुझाव छुपाएं',
     adGraceRemaining: 'विज्ञापन-मुक्त:',
     adGraceExpiredNote: 'विज्ञापन-अवधि समाप्त — Auto-detect फिर चालू करने के लिए एक छोटा विज्ञापन देखें',
     installPromptTitle: 'होम स्क्रीन पर जोड़ें',
@@ -298,6 +302,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'ایڈریس بار میں تالا آئیکن کلک کریں ← سائٹ سیٹنگز ← مائکروفون ← اجازت دیں',
     micDeniedDesktopFirefox: 'ایڈریس بار میں مائکروفون آئیکن ← اجازت دیں؛ یا ترتیبات ← رازداری اور سیکیورٹی ← مائکروفون',
     micDeniedRetry: 'دوبارہ کوشش کریں',
+    micDeniedDismiss: 'یہ مشورہ چھپائیں',
     adGraceRemaining: 'اشتہار سے پاک:',
     adGraceExpiredNote: 'آپ کی اشتہار رسائی ختم ہو گئی — Auto-detect دوبارہ فعال کرنے کے لیے ایک چھوٹا اشتہار دیکھیں',
     installPromptTitle: 'ہوم اسکرین پر شامل کریں',
@@ -356,6 +361,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'روی آیکون قفل در نوار آدرس کلیک کنید ← تنظیمات سایت ← میکروفون ← اجازه دهید',
     micDeniedDesktopFirefox: 'روی آیکون میکروفون در نوار آدرس کلیک کنید ← اجازه دهید؛ یا تنظیمات ← حریم خصوصی و امنیت ← میکروفون',
     micDeniedRetry: 'دوباره امتحان کنید',
+    micDeniedDismiss: 'این راهنما را پنهان کن',
     adGraceRemaining: 'بدون آگهی تا:',
     adGraceExpiredNote: 'دسترسی آگهی منقضی شد — برای فعال‌سازی مجدد Auto-detect یک آگهی کوتاه ببینید',
     installPromptTitle: 'به صفحه اصلی اضافه کنید',
@@ -414,6 +420,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'Adres çubuğundaki kilit simgesine tıklayın → Site ayarları → Mikrofon → İzin ver',
     micDeniedDesktopFirefox: 'Adres çubuğundaki mikrofon simgesine tıklayın → İzin ver; veya Ayarlar → Gizlilik ve Güvenlik → Mikrofon',
     micDeniedRetry: 'Tekrar dene',
+    micDeniedDismiss: 'Bu ipucunu gizle',
     adGraceRemaining: 'Reklamsız kalan:',
     adGraceExpiredNote: 'Reklam erişiminiz sona erdi — otomatik algılamayı yeniden etkinleştirmek için kısa bir reklam izleyin',
     installPromptTitle: 'Ana ekrana ekle',
@@ -472,6 +479,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'Кликнете иконата с катинар в адресната лента → Настройки на сайта → Микрофон → Разреши',
     micDeniedDesktopFirefox: 'Кликнете иконата за микрофон в адресната лента → Разреши; или Настройки → Поверителност и сигурност → Микрофон',
     micDeniedRetry: 'Опитай отново',
+    micDeniedDismiss: 'Скрий този съвет',
     adGraceRemaining: 'Без реклами за:',
     adGraceExpiredNote: 'Достъпът ви изтече — гледайте кратка реклама за да активирате Auto-detect отново',
     installPromptTitle: 'Добави на началния екран',
@@ -530,6 +538,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'Faceți clic pe pictograma lacăt din bara de adrese → Setări site → Microfon → Permite',
     micDeniedDesktopFirefox: 'Clic pe pictograma microfon din bara de adrese → Permite; sau Setări → Confidențialitate și securitate → Microfon',
     micDeniedRetry: 'Încearcă din nou',
+    micDeniedDismiss: 'Ascunde acest sfat',
     adGraceRemaining: 'Fără reclame:',
     adGraceExpiredNote: 'Accesul tău a expirat — urmărește un anunț scurt pentru a reactiva detectarea auto',
     installPromptTitle: 'Adaugă pe ecranul principal',
@@ -588,6 +597,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'Klik ikon gembok di bilah alamat → Setelan situs → Mikrofon → Izinkan',
     micDeniedDesktopFirefox: 'Klik ikon mikrofon di bilah alamat → Izinkan; atau Pengaturan → Privasi & Keamanan → Mikrofon',
     micDeniedRetry: 'Coba lagi',
+    micDeniedDismiss: 'Sembunyikan tips ini',
     adGraceRemaining: 'Bebas iklan:',
     adGraceExpiredNote: 'Akses iklan Anda telah berakhir — tonton iklan singkat untuk mengaktifkan kembali deteksi otomatis',
     installPromptTitle: 'Tambah ke Layar Utama',
@@ -646,6 +656,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDesktop: 'انقر أيقونة القفل في شريط العنوان ← إعدادات الموقع ← الميكروفون ← السماح',
     micDeniedDesktopFirefox: 'انقر أيقونة الميكروفون في شريط العنوان ← السماح؛ أو الإعدادات ← الخصوصية والأمان ← الميكروفون',
     micDeniedRetry: 'حاول مجدداً',
+    micDeniedDismiss: 'إخفاء هذه النصيحة',
     adGraceRemaining: 'بدون إعلانات لمدة:',
     adGraceExpiredNote: 'انتهت مدة الوصول — شاهد إعلانًا قصيرًا لإعادة تفعيل الكشف التلقائي',
     installPromptTitle: 'أضف إلى الشاشة الرئيسية',

@@ -9,7 +9,7 @@ import AudioMeter from '../components/AudioMeter';
 import AdModal from '../components/AdModal';
 import InstallPrompt from '../components/InstallPrompt';
 import WelcomeModal, { hasSeenWelcome } from '../components/WelcomeModal';
-import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic, Star, CheckCircle } from 'lucide-react';
+import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic, Star, CheckCircle, X } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
 // Replace this URL with your Stripe Payment Link.
@@ -20,6 +20,7 @@ import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic, 
 const STRIPE_PAYMENT_URL = 'https://buy.stripe.com/REPLACE_WITH_YOUR_LINK';
 
 const AUTO_DETECT_KEY = 'repeller_autodetect';
+const MIC_DENIED_DISMISSED_KEY = 'repeller_mic_denied_dismissed';
 const LANGS = Object.keys(LANG_META) as Lang[];
 
 export default function Home() {
@@ -74,6 +75,15 @@ export default function Home() {
   );
 
   const [showAdModal, setShowAdModal] = useState(false);
+
+  const [micDeniedDismissed, setMicDeniedDismissed] = useState<boolean>(() => {
+    try { return localStorage.getItem(MIC_DENIED_DISMISSED_KEY) === 'true'; } catch { return false; }
+  });
+
+  const handleDismissMicDenied = useCallback(() => {
+    setMicDeniedDismissed(true);
+    try { localStorage.setItem(MIC_DENIED_DISMISSED_KEY, 'true'); } catch {}
+  }, []);
 
   useWakeLock(isActive || isAutoOn);
 
@@ -340,11 +350,21 @@ export default function Home() {
           )}
 
           {/* Mic denied — step-by-step help */}
-          {detectorState === 'denied' && (
+          {detectorState === 'denied' && !micDeniedDismissed && (
             <div className="mt-3 rounded-xl bg-red-500/10 border border-red-500/20 p-3 space-y-2">
-              <div className="flex items-center gap-2">
-                <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
-                <span className="text-xs font-bold text-red-400">{t.micDeniedTitle}</span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                  <span className="text-xs font-bold text-red-400">{t.micDeniedTitle}</span>
+                </div>
+                <button
+                  onClick={handleDismissMicDenied}
+                  className="p-1 rounded-lg text-muted-foreground/50 hover:text-muted-foreground hover:bg-card/60 transition-all active:scale-95"
+                  aria-label={t.micDeniedDismiss}
+                  title={t.micDeniedDismiss}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
               <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
                 {(() => {
