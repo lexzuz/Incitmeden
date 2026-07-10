@@ -347,11 +347,17 @@ export default function Home() {
                 <span className="text-xs font-bold text-red-400">{t.micDeniedTitle}</span>
               </div>
               <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
-                {/iphone|ipad|ipod/i.test(navigator.userAgent)
-                  ? t.micDeniedIOS
-                  : /android/i.test(navigator.userAgent)
-                    ? t.micDeniedAndroid
-                    : t.micDeniedDesktop}
+                {(() => {
+                  const ua = navigator.userAgent;
+                  if (/iphone|ipad|ipod/i.test(ua)) return t.micDeniedIOS;
+                  if (/android/i.test(ua)) {
+                    if (/samsungbrowser/i.test(ua)) return t.micDeniedAndroidSamsung;
+                    if (/firefox/i.test(ua))        return t.micDeniedAndroidFirefox;
+                    return t.micDeniedAndroid; // Chrome, Edge, WebView
+                  }
+                  if (/firefox/i.test(ua)) return t.micDeniedDesktopFirefox;
+                  return t.micDeniedDesktop; // Chrome, Edge, Safari, etc.
+                })()}
               </p>
               <button
                 onClick={startListening}
