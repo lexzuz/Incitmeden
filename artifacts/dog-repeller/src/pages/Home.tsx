@@ -8,37 +8,10 @@ import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle } from
 
 const LANGS = Object.keys(LANG_META) as Lang[];
 
-const SILENCE_KEY = 'hundstopp_silence_delay';
-const DEFAULT_SILENCE_S = 180; // 3 minutes
-
-function loadSilenceDelay(): number {
-  try {
-    const v = localStorage.getItem(SILENCE_KEY);
-    if (v) {
-      const n = parseInt(v, 10);
-      if (!isNaN(n) && n >= 30 && n <= 300) return n;
-    }
-  } catch {}
-  return DEFAULT_SILENCE_S;
-}
-
-function formatSilence(seconds: number): string {
-  if (seconds < 60) return `${seconds}s`;
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return s === 0 ? `${m} min` : `${m}m ${s}s`;
-}
 
 export default function Home() {
   const { lang, setLang, t, isRTL } = useLanguage();
   const [showLangPicker, setShowLangPicker] = useState(false);
-
-  // Silence delay in seconds — persisted
-  const [silenceSeconds, setSilenceSecondsState] = useState<number>(loadSilenceDelay);
-  const setSilenceSeconds = useCallback((v: number) => {
-    setSilenceSecondsState(v);
-    try { localStorage.setItem(SILENCE_KEY, String(v)); } catch {}
-  }, []);
 
   const {
     isActive, frequency, volume, mode,
@@ -56,11 +29,7 @@ export default function Home() {
   }, [stopSound]);
 
   const { state: detectorState, micLevel, startListening, stopListening } =
-    useBarkDetector({
-      onBarkDetected: handleBarkDetected,
-      onSilence: handleSilence,
-      silenceDelay: silenceSeconds * 1000,
-    });
+    useBarkDetector({ onBarkDetected: handleBarkDetected, onSilence: handleSilence });
 
   const isAutoOn = detectorState === 'listening' || detectorState === 'detected' || detectorState === 'requesting';
 
@@ -235,31 +204,6 @@ export default function Home() {
             </div>
           )}
 
-          {/* Silence delay slider — shown when auto-detect is on */}
-          {isAutoOn && (
-            <div className="mt-4 space-y-1 pt-3 border-t border-white/10">
-              <div className="flex justify-between items-center mb-2">
-                <label className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-                  {t.silenceLabel}
-                </label>
-                <span className="text-sm font-black text-primary font-mono">
-                  {formatSilence(silenceSeconds)}
-                </span>
-              </div>
-              <input
-                type="range"
-                min="30"
-                max="300"
-                step="30"
-                value={silenceSeconds}
-                onChange={e => setSilenceSeconds(Number(e.target.value))}
-                aria-label={t.silenceLabel}
-              />
-              <div className="flex justify-between text-[10px] text-muted-foreground/50 font-bold tracking-wider pt-0.5">
-                <span>30s</span><span>5 min</span>
-              </div>
-            </div>
-          )}
 
           {detectorState === 'denied' && (
             <div className="mt-3 flex items-center gap-2 text-red-400 text-xs font-medium">

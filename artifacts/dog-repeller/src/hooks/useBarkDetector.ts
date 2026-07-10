@@ -18,7 +18,7 @@ export function useBarkDetector({
   onBarkDetected,
   onSilence,
   threshold = 60,
-  silenceDelay = 180000,
+  silenceDelay = 600000,
 }: Options) {
   const [state, setState] = useState<DetectorState>('idle');
   const [micLevel, setMicLevel] = useState(0); // 0–1 for UI meter
