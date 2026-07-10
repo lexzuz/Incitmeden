@@ -30,6 +30,7 @@ export interface Translations {
   barkDetected: string;
   permissionDenied: string;
   requesting: string;
+  silenceLabel: string; // "Stop after silence:"
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -50,6 +51,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'Auto-deteksjon', autoModeHint: 'Starter automatisk når hunden bjeffing',
     listening: 'Lytter etter bjeffing...', barkDetected: 'Bjeffing oppdaget! 🐕',
     permissionDenied: 'Mikrofontilgang nektet', requesting: 'Ber om mikrofon...',
+    silenceLabel: 'Slå av etter stillhet:',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -68,6 +70,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'Auto-detect', autoModeHint: 'Starts automatically when dog barks',
     listening: 'Listening for barking...', barkDetected: 'Bark detected! 🐕',
     permissionDenied: 'Microphone access denied', requesting: 'Requesting microphone...',
+    silenceLabel: 'Stop after silence:',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -86,6 +89,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'ऑटो-डिटेक्ट', autoModeHint: 'भौंकने पर अपने आप शुरू होता है',
     listening: 'भौंकने की आवाज़ सुन रहा है...', barkDetected: 'भौंकना पकड़ा! 🐕',
     permissionDenied: 'माइक्रोफ़ोन अनुमति नहीं मिली', requesting: 'माइक्रोफ़ोन मांग रहा है...',
+    silenceLabel: 'चुप्पी के बाद बंद करें:',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -104,6 +108,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'آٹو-ڈیٹیکٹ', autoModeHint: 'بھونکنے پر خودکار شروع ہوتا ہے',
     listening: 'بھونکنے کی آواز سن رہا ہے...', barkDetected: 'بھونکنا پکڑا! 🐕',
     permissionDenied: 'مائکروفون رسائی سے انکار', requesting: 'مائکروفون مانگ رہا ہے...',
+    silenceLabel: 'خاموشی کے بعد بند کریں:',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -122,6 +127,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'تشخیص خودکار', autoModeHint: 'با پارس کردن سگ به طور خودکار شروع می‌شود',
     listening: 'در حال گوش دادن به پارس...', barkDetected: 'پارس شناسایی شد! 🐕',
     permissionDenied: 'دسترسی به میکروفون رد شد', requesting: 'درخواست میکروفون...',
+    silenceLabel: 'پس از سکوت خاموش شود:',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -140,6 +146,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'Otomatik algıla', autoModeHint: 'Havlamada otomatik başlar',
     listening: 'Havlama dinleniyor...', barkDetected: 'Havlama algılandı! 🐕',
     permissionDenied: 'Mikrofon erişimi reddedildi', requesting: 'Mikrofon isteniyor...',
+    silenceLabel: 'Sessizlikte durdur:',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -158,6 +165,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'Авто-засичане', autoModeHint: 'Стартира автоматично при лай',
     listening: 'Слуша за лай...', barkDetected: 'Лай открит! 🐕',
     permissionDenied: 'Достъпът до микрофон е отказан', requesting: 'Заявка за микрофон...',
+    silenceLabel: 'Спри след тишина:',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -176,6 +184,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'Detectare auto', autoModeHint: 'Pornește automat la lătrat',
     listening: 'Ascultă lătratul...', barkDetected: 'Lătrat detectat! 🐕',
     permissionDenied: 'Acces microfon refuzat', requesting: 'Se solicită microfonul...',
+    silenceLabel: 'Oprește după tăcere:',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -194,6 +203,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'Deteksi otomatis', autoModeHint: 'Mulai otomatis saat anjing menggonggong',
     listening: 'Mendengarkan gonggongan...', barkDetected: 'Gonggongan terdeteksi! 🐕',
     permissionDenied: 'Akses mikrofon ditolak', requesting: 'Meminta mikrofon...',
+    silenceLabel: 'Hentikan setelah sunyi:',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -212,6 +222,7 @@ export const translations: Record<Lang, Translations> = {
     autoMode: 'الكشف التلقائي', autoModeHint: 'يبدأ تلقائياً عند سماع النباح',
     listening: 'يستمع لنباح الكلاب...', barkDetected: 'تم اكتشاف النباح! 🐕',
     permissionDenied: 'تم رفض الوصول إلى الميكروفون', requesting: 'طلب الوصول إلى الميكروفون...',
+    silenceLabel: 'إيقاف بعد الصمت:',
   },
 };
 

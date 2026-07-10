@@ -18,18 +18,21 @@ export function useBarkDetector({
   onBarkDetected,
   onSilence,
   threshold = 60,
-  silenceDelay = 4000,
+  silenceDelay = 180000,
 }: Options) {
   const [state, setState] = useState<DetectorState>('idle');
   const [micLevel, setMicLevel] = useState(0); // 0–1 for UI meter
 
-  const streamRef       = useRef<MediaStream | null>(null);
-  const audioCtxRef     = useRef<AudioContext | null>(null);
-  const analyserRef     = useRef<AnalyserNode | null>(null);
-  const rafRef          = useRef<number>(0);
-  const silenceTimer    = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isBarkingRef    = useRef(false);
-  const consecutiveRef  = useRef(0);
+  const streamRef        = useRef<MediaStream | null>(null);
+  const audioCtxRef      = useRef<AudioContext | null>(null);
+  const analyserRef      = useRef<AnalyserNode | null>(null);
+  const rafRef           = useRef<number>(0);
+  const silenceTimer     = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isBarkingRef     = useRef(false);
+  const consecutiveRef   = useRef(0);
+  // Keep a live ref so the detect loop picks up changes without restart
+  const silenceDelayRef  = useRef(silenceDelay);
+  useEffect(() => { silenceDelayRef.current = silenceDelay; }, [silenceDelay]);
 
   const cleanup = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -101,7 +104,7 @@ export function useBarkDetector({
             onBarkDetected();
           }
 
-          // Reset / extend silence timer on every loud frame
+          // Reset / extend silence timer on every loud frame using live ref
           if (silenceTimer.current) clearTimeout(silenceTimer.current);
           silenceTimer.current = setTimeout(() => {
             if (isBarkingRef.current) {
@@ -110,7 +113,7 @@ export function useBarkDetector({
               setState('listening');
               onSilence();
             }
-          }, silenceDelay);
+          }, silenceDelayRef.current);
         } else {
           consecutiveRef.current = Math.max(0, consecutiveRef.current - 1);
         }

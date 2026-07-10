@@ -4,13 +4,41 @@ import { useBarkDetector } from '../hooks/useBarkDetector';
 import { useLanguage } from '../hooks/useLanguage';
 import { LANG_META, type Lang } from '../i18n/translations';
 import AudioMeter from '../components/AudioMeter';
-import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, Mic, MicOff, AlertCircle } from 'lucide-react';
+import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle } from 'lucide-react';
 
 const LANGS = Object.keys(LANG_META) as Lang[];
+
+const SILENCE_KEY = 'hundstopp_silence_delay';
+const DEFAULT_SILENCE_S = 180; // 3 minutes
+
+function loadSilenceDelay(): number {
+  try {
+    const v = localStorage.getItem(SILENCE_KEY);
+    if (v) {
+      const n = parseInt(v, 10);
+      if (!isNaN(n) && n >= 30 && n <= 300) return n;
+    }
+  } catch {}
+  return DEFAULT_SILENCE_S;
+}
+
+function formatSilence(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return s === 0 ? `${m} min` : `${m}m ${s}s`;
+}
 
 export default function Home() {
   const { lang, setLang, t, isRTL } = useLanguage();
   const [showLangPicker, setShowLangPicker] = useState(false);
+
+  // Silence delay in seconds — persisted
+  const [silenceSeconds, setSilenceSecondsState] = useState<number>(loadSilenceDelay);
+  const setSilenceSeconds = useCallback((v: number) => {
+    setSilenceSecondsState(v);
+    try { localStorage.setItem(SILENCE_KEY, String(v)); } catch {}
+  }, []);
 
   const {
     isActive, frequency, volume, mode,
@@ -28,7 +56,11 @@ export default function Home() {
   }, [stopSound]);
 
   const { state: detectorState, micLevel, startListening, stopListening } =
-    useBarkDetector({ onBarkDetected: handleBarkDetected, onSilence: handleSilence });
+    useBarkDetector({
+      onBarkDetected: handleBarkDetected,
+      onSilence: handleSilence,
+      silenceDelay: silenceSeconds * 1000,
+    });
 
   const isAutoOn = detectorState === 'listening' || detectorState === 'detected' || detectorState === 'requesting';
 
@@ -37,11 +69,16 @@ export default function Home() {
       stopListening();
       stopSound();
     } else {
-      // Prime repeller AudioContext during this user gesture (iOS unlock)
       primeAudioContext();
       startListening();
     }
   }, [isAutoOn, stopListening, stopSound, primeAudioContext, startListening]);
+
+  // When auto-detect is on, the big button only stops/starts the repeller sound —
+  // the bark detector keeps listening and will restart the repeller on next bark.
+  const handleMainButton = useCallback(() => {
+    toggleSound();
+  }, [toggleSound]);
 
   const presets = [
     { label: t.puppy,    freq: 15000, desc: '15 kHz' },
@@ -110,7 +147,7 @@ export default function Home() {
               </>
             )}
             <button
-              onClick={toggleSound}
+              onClick={handleMainButton}
               className={`relative z-10 w-64 h-64 rounded-full flex items-center justify-center
                 transition-all duration-300 ease-in-out focus:outline-none
                 ${isActive
@@ -148,6 +185,7 @@ export default function Home() {
               ? 'bg-card/70 border-primary/40'
               : 'bg-card/40 border-border'}`}>
 
+          {/* Header row */}
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-0.5">
               <span className="text-sm font-black uppercase tracking-widest text-foreground">
@@ -161,7 +199,7 @@ export default function Home() {
               </span>
             </div>
 
-            {/* Toggle button */}
+            {/* Toggle */}
             <button
               onClick={handleAutoToggle}
               disabled={detectorState === 'requesting'}
@@ -175,8 +213,8 @@ export default function Home() {
             </button>
           </div>
 
-          {/* Mic level bars — shown when listening */}
-          {isAutoOn && detectorState !== 'denied' && (
+          {/* Mic level bars */}
+          {isAutoOn && (
             <div className="mt-4 flex items-end justify-center gap-[3px] h-8">
               {Array.from({ length: 16 }).map((_, i) => {
                 const center = 1 - Math.abs((i / 15) - 0.5) * 0.5;
@@ -194,6 +232,32 @@ export default function Home() {
                   />
                 );
               })}
+            </div>
+          )}
+
+          {/* Silence delay slider — shown when auto-detect is on */}
+          {isAutoOn && (
+            <div className="mt-4 space-y-1 pt-3 border-t border-white/10">
+              <div className="flex justify-between items-center mb-2">
+                <label className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                  {t.silenceLabel}
+                </label>
+                <span className="text-sm font-black text-primary font-mono">
+                  {formatSilence(silenceSeconds)}
+                </span>
+              </div>
+              <input
+                type="range"
+                min="30"
+                max="300"
+                step="30"
+                value={silenceSeconds}
+                onChange={e => setSilenceSeconds(Number(e.target.value))}
+                aria-label={t.silenceLabel}
+              />
+              <div className="flex justify-between text-[10px] text-muted-foreground/50 font-bold tracking-wider pt-0.5">
+                <span>30s</span><span>5 min</span>
+              </div>
             </div>
           )}
 
