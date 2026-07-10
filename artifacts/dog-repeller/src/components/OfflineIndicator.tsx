@@ -1,24 +1,62 @@
-import { WifiOff } from 'lucide-react';
+import { WifiOff, AlertTriangle } from 'lucide-react';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useSwCached } from '@/hooks/useSwCached';
 
 /**
- * Thin banner shown at the top of the screen when the device has no network.
- * It disappears automatically as soon as connectivity is restored.
- * The repeller itself continues to work fully offline.
+ * Renders one of three banners based on connectivity + cache state:
+ *
+ * 1. Online, uncached  → blue "saving for offline use…"
+ *    Disappears once the SW activates (usually within seconds of first load).
+ *    Hidden entirely when SW is unsupported — no false promises.
+ *
+ * 2. Offline + cached  → yellow "no internet — repeller still works"
+ *
+ * 3. Offline + uncached/unsupported → red "not cached — reconnect to load next time"
  */
 export function OfflineIndicator() {
   const isOnline = useOnlineStatus();
+  const cacheState = useSwCached();
 
-  if (isOnline) return null;
+  if (isOnline) {
+    // Only show the "caching…" nudge when SW is supported but not yet ready
+    if (cacheState === 'uncached') {
+      return (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-0 inset-x-0 z-50 flex items-center justify-center gap-2 bg-blue-600/90 text-white text-xs font-semibold py-1.5 px-4 backdrop-blur-sm"
+        >
+          <AlertTriangle size={13} strokeWidth={2.5} />
+          <span>Stay online a moment — saving app for offline use…</span>
+        </div>
+      );
+    }
+    return null;
+  }
 
+  // Offline
+  if (cacheState === 'cached') {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed top-0 inset-x-0 z-50 flex items-center justify-center gap-2 bg-yellow-500/90 text-yellow-950 text-xs font-semibold py-1.5 px-4 backdrop-blur-sm"
+      >
+        <WifiOff size={13} strokeWidth={2.5} />
+        <span>No internet — repeller still works offline</span>
+      </div>
+    );
+  }
+
+  // Offline + uncached or unsupported
   return (
     <div
-      role="status"
-      aria-live="polite"
-      className="fixed top-0 inset-x-0 z-50 flex items-center justify-center gap-2 bg-yellow-500/90 text-yellow-950 text-xs font-semibold py-1.5 px-4 backdrop-blur-sm"
+      role="alert"
+      aria-live="assertive"
+      className="fixed top-0 inset-x-0 z-50 flex items-center justify-center gap-2 bg-red-600/90 text-white text-xs font-semibold py-1.5 px-4 backdrop-blur-sm"
     >
       <WifiOff size={13} strokeWidth={2.5} />
-      <span>No internet — repeller still works offline</span>
+      <span>No internet &amp; app not cached — reconnect to load next time</span>
     </div>
   );
 }
