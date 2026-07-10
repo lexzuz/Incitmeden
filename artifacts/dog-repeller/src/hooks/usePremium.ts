@@ -63,20 +63,31 @@ export function usePremium() {
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
 
-  const [daysRemaining, setDaysRemaining] = useState<number>(() => {
+  function computeDaysRemaining(): number {
     try {
       const raw = localStorage.getItem(PREMIUM_EXPIRY_KEY);
       if (!raw) return 0;
       const ms = Number(raw) - Date.now();
       return ms > 0 ? Math.ceil(ms / (24 * 60 * 60 * 1000)) : 0;
     } catch { return 0; }
-  });
+  }
+
+  const [daysRemaining, setDaysRemaining] = useState<number>(computeDaysRemaining);
+
+  // Keep daysRemaining live — tick once a day and on tab-restore
+  useEffect(() => {
+    const tick = () => setDaysRemaining(computeDaysRemaining());
+    const id = setInterval(tick, 24 * 60 * 60 * 1000);
+    const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
+  }, []);
 
   const activatePremium = useCallback(() => {
     const expiry = Date.now() + TWO_YEARS_MS;
     try { localStorage.setItem(PREMIUM_EXPIRY_KEY, String(expiry)); } catch {}
     setIsPremium(true);
-    setDaysRemaining(730);
+    setDaysRemaining(computeDaysRemaining());
   }, []);
 
   // Stripe Payment Link returns the user to ?payment=success
