@@ -264,3 +264,194 @@ describe('useBarkDetector AudioContext watchdog', () => {
 
 // Alias used in scenario 2 — same hook, different name for readability
 const useBarkDetected = useBarkDetector;
+
+// ---------------------------------------------------------------------------
+// Clock-jump tests
+// Verify the watchdog fires at the correct 10 s cadence even when the
+// system clock leaps forward (DST change, NTP sync, manual time adjustment).
+// ---------------------------------------------------------------------------
+
+describe('useBarkDetector AudioContext watchdog — clock-jump resilience', () => {
+  const onBarkDetected = vi.fn();
+  const onSilence = vi.fn();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    onBarkDetected.mockClear();
+    onSilence.mockClear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /**
+   * Inert RAF stub for clock-jump tests.
+   *
+   * The detect loop inside useBarkDetector calls requestAnimationFrame(detect)
+   * at the end of every frame, creating a self-perpetuating chain.  When fake
+   * timers advance by a large amount, this generates millions of pending
+   * setTimeout(0) callbacks and exhausts the heap.
+   *
+   * This stub fires the callback exactly once (so the hook reaches 'listening')
+   * then becomes a no-op for all subsequent calls.  The watchdog setInterval
+   * is unaffected and continues to fire at its 10 s cadence.
+   */
+  function makeInertRaf() {
+    let callCount = 0;
+    return vi.fn((cb: FrameRequestCallback) => {
+      if (callCount === 0) {
+        callCount++;
+        // Fire the first frame via setTimeout so act() can flush it
+        setTimeout(() => cb(0), 0);
+      }
+      // Subsequent calls (from within detect) return an ID but never schedule.
+      return callCount;
+    });
+  }
+
+  function stubClockJumpEnv(ctx: ReturnType<typeof makeMockAudioContext>['ctx'], stream: MediaStream) {
+    vi.stubGlobal('AudioContext', vi.fn(function () { return ctx; }));
+    vi.stubGlobal('navigator', {
+      mediaDevices: { getUserMedia: vi.fn(async () => stream) },
+    });
+    vi.stubGlobal('requestAnimationFrame', makeInertRaf());
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  }
+
+  /**
+   * Scenario A — DST-style clock jump (1 hour forward).
+   *
+   * Strategy: advance a small number of watchdog ticks both BEFORE and AFTER
+   * moving the system clock forward by 1 hour with vi.setSystemTime().  This
+   * decouples the jump simulation from timer volume, avoiding OOM while still
+   * proving the watchdog fires correctly on either side of the discontinuity.
+   *
+   * The watchdog uses setInterval (monotonic-like in fake-timer land) so the
+   * wall-clock jump must not interrupt or reset it.
+   */
+  it('watchdog keeps resuming a suspended context after a 1-hour DST clock jump', async () => {
+    const track = {
+      stop: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaStreamTrack;
+    const stream = {
+      getAudioTracks: vi.fn(() => [track]),
+      getTracks: vi.fn(() => [track]),
+    } as unknown as MediaStream;
+    const analyser = makeMockAnalyser();
+    const source = { connect: vi.fn(), disconnect: vi.fn() };
+    const resumeSpy = vi.fn(async () => {});
+    const ctx = {
+      get state(): AudioContextState { return 'suspended'; },
+      get sampleRate() { return 44100; },
+      resume: resumeSpy,
+      close: vi.fn(async () => {}),
+      createAnalyser: vi.fn(() => analyser),
+      createMediaStreamSource: vi.fn(() => source),
+    };
+
+    stubClockJumpEnv(ctx, stream);
+
+    const { result } = renderHook(() =>
+      useBarkDetector({ onBarkDetected, onSilence }),
+    );
+
+    await act(async () => {
+      await result.current.startListening();
+    });
+
+    // --- Phase 1: 2 watchdog ticks before the jump ---
+    resumeSpy.mockClear();
+    await act(async () => { vi.advanceTimersByTime(20_100); }); // 2 × 10 s ticks
+    const beforeJump = resumeSpy.mock.calls.length;
+    expect(beforeJump).toBe(2);
+
+    // --- Simulate a 1-hour DST clock jump ---
+    // vi.setSystemTime moves the wall clock without firing pending timers,
+    // replicating what the OS does during a DST or NTP adjustment.
+    vi.setSystemTime(Date.now() + 3_600_000);
+
+    // --- Phase 2: 2 more watchdog ticks after the jump ---
+    resumeSpy.mockClear();
+    await act(async () => { vi.advanceTimersByTime(20_100); }); // 2 × 10 s ticks
+    const afterJump = resumeSpy.mock.calls.length;
+
+    // Watchdog must fire at its regular 10 s cadence regardless of wall-clock jump
+    expect(afterJump).toBe(2);
+  });
+
+  /**
+   * Scenario B — NTP sync jump (~30 min forward).
+   *
+   * Same two-phase strategy.  After an NTP correction moves the wall clock
+   * forward, the watchdog must still fire once per 10 s and resume the
+   * suspended AudioContext each time.
+   */
+  it('watchdog keeps resuming a suspended context after a 30-minute NTP clock jump', async () => {
+    // Build a permanently-suspended context so every watchdog tick calls resume()
+    const { stream } = makeMockMediaStream();
+    const analyser = makeMockAnalyser();
+    const source = { connect: vi.fn(), disconnect: vi.fn() };
+    const resumeSpy = vi.fn(async () => { /* intentionally keeps state = 'suspended' */ });
+    const mockCtx = {
+      get state(): AudioContextState { return 'suspended'; },
+      get sampleRate() { return 44100; },
+      resume: resumeSpy,
+      close: vi.fn(async () => {}),
+      createAnalyser: vi.fn(() => analyser),
+      createMediaStreamSource: vi.fn(() => source),
+    };
+
+    stubClockJumpEnv(mockCtx, stream);
+
+    const { result } = renderHook(() =>
+      useBarkDetector({ onBarkDetected, onSilence }),
+    );
+
+    await act(async () => {
+      await result.current.startListening();
+    });
+
+    // Clear the inline resume() call from startListening
+    resumeSpy.mockClear();
+
+    // Phase 1: 3 ticks before jump
+    await act(async () => { vi.advanceTimersByTime(30_100); });
+    expect(resumeSpy).toHaveBeenCalledTimes(3);
+
+    // Simulate a 30-minute NTP wall-clock jump
+    vi.setSystemTime(Date.now() + 1_800_000);
+
+    resumeSpy.mockClear();
+
+    // Phase 2: 3 ticks after jump — cadence must be unchanged
+    await act(async () => { vi.advanceTimersByTime(30_100); });
+    expect(resumeSpy).toHaveBeenCalledTimes(3);
+  });
+
+  /**
+   * Scenario C — clock jump while detector is idle.
+   *
+   * A wall-clock jump must not cause the watchdog to resume any AudioContext
+   * when the detector was never started.
+   */
+  it('does not call resume() after a clock jump when the detector is idle', async () => {
+    const built = makeMockAudioContext('suspended');
+    const mockCtx = built.ctx;
+
+    stubClockJumpEnv(mockCtx, makeMockMediaStream().stream);
+
+    renderHook(() => useBarkDetector({ onBarkDetected, onSilence }));
+
+    // Jump the clock then advance a couple of ticks
+    vi.setSystemTime(Date.now() + 3_600_000);
+    await act(async () => { vi.advanceTimersByTime(20_100); });
+
+    // audioCtxRef is null (never started), so resume must never be called
+    expect(mockCtx.resume).not.toHaveBeenCalled();
+  });
+});
