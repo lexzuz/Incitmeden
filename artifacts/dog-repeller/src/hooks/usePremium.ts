@@ -33,12 +33,12 @@ export function readAdGraceExpired(): boolean {
   } catch { return false; }
 }
 
-function computeAdGraceHours(): number {
+function computeAdGraceMinutes(): number {
   try {
     const raw = localStorage.getItem(AD_GRACE_KEY);
     if (!raw) return 0;
     const ms = AD_GRACE_MS - (Date.now() - Number(raw));
-    return ms > 0 ? Math.ceil(ms / (60 * 60 * 1000)) : 0;
+    return ms > 0 ? Math.ceil(ms / (60 * 1000)) : 0;
   } catch { return 0; }
 }
 
@@ -48,15 +48,15 @@ function computeAdGraceHours(): number {
 export function usePremium() {
   const [isPremium, setIsPremium] = useState<boolean>(readIsPremium);
 
-  const [adGraceHoursLeft, setAdGraceHoursLeft] = useState<number>(computeAdGraceHours);
+  const [adGraceMinutesLeft, setAdGraceMinutesLeft] = useState<number>(computeAdGraceMinutes);
 
   const refreshAdGrace = useCallback(() => {
-    setAdGraceHoursLeft(computeAdGraceHours());
+    setAdGraceMinutesLeft(computeAdGraceMinutes());
   }, []);
 
   // Keep the countdown live: tick every minute and on tab-restore
   useEffect(() => {
-    const tick = () => setAdGraceHoursLeft(computeAdGraceHours());
+    const tick = () => setAdGraceMinutesLeft(computeAdGraceMinutes());
     const id = setInterval(tick, 60_000);
     const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
     document.addEventListener('visibilitychange', onVisible);
@@ -90,5 +90,5 @@ export function usePremium() {
     }
   }, [activatePremium]);
 
-  return { isPremium, daysRemaining, activatePremium, adGraceHoursLeft, refreshAdGrace };
+  return { isPremium, daysRemaining, activatePremium, adGraceMinutesLeft, refreshAdGrace };
 }

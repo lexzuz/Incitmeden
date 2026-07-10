@@ -29,7 +29,7 @@ export default function Home() {
   const [showLangPicker, setShowLangPicker] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => !hasSeenWelcome());
 
-  const { isPremium, daysRemaining, adGraceHoursLeft, refreshAdGrace } = usePremium();
+  const { isPremium, daysRemaining, adGraceMinutesLeft, refreshAdGrace } = usePremium();
   const [hasUsedRepeller, setHasUsedRepeller] = useState(false);
   // Delay install nudge 4 s after first active use so it doesn't pop up instantly
   const [showInstallNudge, setShowInstallNudge] = useState(false);
@@ -339,10 +339,15 @@ export default function Home() {
           )}
 
           {/* Ad grace countdown for free users */}
-          {!isPremium && adGraceHoursLeft > 0 && detectorState !== 'denied' && (
+          {!isPremium && adGraceMinutesLeft > 0 && detectorState !== 'denied' && (
             <div className="mt-2 flex items-center gap-1.5 text-[11px] text-primary/60 font-medium">
               <span>⏱</span>
-              <span>{t.adGraceRemaining} {adGraceHoursLeft}h</span>
+              <span>
+                {t.adGraceRemaining}{' '}
+                {adGraceMinutesLeft >= 60
+                  ? `${Math.floor(adGraceMinutesLeft / 60)}h`
+                  : `${adGraceMinutesLeft} ${t.adGraceMinUnit}`}
+              </span>
             </div>
           )}
 

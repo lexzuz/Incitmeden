@@ -63,6 +63,7 @@ export interface Translations {
   micDeniedDismiss: string;
   // Ad grace countdown
   adGraceRemaining: string;
+  adGraceMinUnit: string; // unit label for minutes, e.g. "min"
   // Shown when free user's grace has expired and auto-detect can't restore
   adGraceExpiredNote: string;
   adGraceExpiredDismiss: string;
@@ -128,6 +129,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'Prøv igjen',
     micDeniedDismiss: 'Skjul dette tipset',
     adGraceRemaining: 'Annonse-fri i:',
+    adGraceMinUnit: 'min',
     adGraceExpiredNote: 'Annonsetilgangen er utløpt — se en kort annonse for å aktivere Auto-detect igjen',
     adGraceExpiredDismiss: 'Ikke nå',
     installPromptTitle: 'Legg til på startskjermen',
@@ -188,6 +190,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'Try again',
     micDeniedDismiss: 'Hide this tip',
     adGraceRemaining: 'Ad-free for:',
+    adGraceMinUnit: 'min',
     adGraceExpiredNote: 'Your ad access has expired — watch a short ad to re-enable auto-detect',
     adGraceExpiredDismiss: 'Not now',
     installPromptTitle: 'Add to Home Screen',
@@ -248,6 +251,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'फिर कोशिश करें',
     micDeniedDismiss: 'यह सुझाव छुपाएं',
     adGraceRemaining: 'विज्ञापन-मुक्त:',
+    adGraceMinUnit: 'मिनट',
     adGraceExpiredNote: 'विज्ञापन-अवधि समाप्त — Auto-detect फिर चालू करने के लिए एक छोटा विज्ञापन देखें',
     adGraceExpiredDismiss: 'अभी नहीं',
     installPromptTitle: 'होम स्क्रीन पर जोड़ें',
@@ -308,6 +312,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'دوبارہ کوشش کریں',
     micDeniedDismiss: 'یہ مشورہ چھپائیں',
     adGraceRemaining: 'اشتہار سے پاک:',
+    adGraceMinUnit: 'منٹ',
     adGraceExpiredNote: 'آپ کی اشتہار رسائی ختم ہو گئی — Auto-detect دوبارہ فعال کرنے کے لیے ایک چھوٹا اشتہار دیکھیں',
     adGraceExpiredDismiss: 'ابھی نہیں',
     installPromptTitle: 'ہوم اسکرین پر شامل کریں',
@@ -368,6 +373,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'دوباره امتحان کنید',
     micDeniedDismiss: 'این راهنما را پنهان کن',
     adGraceRemaining: 'بدون آگهی تا:',
+    adGraceMinUnit: 'دقیقه',
     adGraceExpiredNote: 'دسترسی آگهی منقضی شد — برای فعال‌سازی مجدد Auto-detect یک آگهی کوتاه ببینید',
     adGraceExpiredDismiss: 'نه الان',
     installPromptTitle: 'به صفحه اصلی اضافه کنید',
@@ -428,6 +434,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'Tekrar dene',
     micDeniedDismiss: 'Bu ipucunu gizle',
     adGraceRemaining: 'Reklamsız kalan:',
+    adGraceMinUnit: 'dak',
     adGraceExpiredNote: 'Reklam erişiminiz sona erdi — otomatik algılamayı yeniden etkinleştirmek için kısa bir reklam izleyin',
     adGraceExpiredDismiss: 'Şimdi değil',
     installPromptTitle: 'Ana ekrana ekle',
@@ -488,6 +495,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'Опитай отново',
     micDeniedDismiss: 'Скрий този съвет',
     adGraceRemaining: 'Без реклами за:',
+    adGraceMinUnit: 'мин',
     adGraceExpiredNote: 'Достъпът ви изтече — гледайте кратка реклама за да активирате Auto-detect отново',
     adGraceExpiredDismiss: 'Не сега',
     installPromptTitle: 'Добави на началния екран',
@@ -548,6 +556,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'Încearcă din nou',
     micDeniedDismiss: 'Ascunde acest sfat',
     adGraceRemaining: 'Fără reclame:',
+    adGraceMinUnit: 'min',
     adGraceExpiredNote: 'Accesul tău a expirat — urmărește un anunț scurt pentru a reactiva detectarea auto',
     adGraceExpiredDismiss: 'Nu acum',
     installPromptTitle: 'Adaugă pe ecranul principal',
@@ -608,6 +617,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'Coba lagi',
     micDeniedDismiss: 'Sembunyikan tips ini',
     adGraceRemaining: 'Bebas iklan:',
+    adGraceMinUnit: 'mnt',
     adGraceExpiredNote: 'Akses iklan Anda telah berakhir — tonton iklan singkat untuk mengaktifkan kembali deteksi otomatis',
     adGraceExpiredDismiss: 'Nanti saja',
     installPromptTitle: 'Tambah ke Layar Utama',
@@ -668,6 +678,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedRetry: 'حاول مجدداً',
     micDeniedDismiss: 'إخفاء هذه النصيحة',
     adGraceRemaining: 'بدون إعلانات لمدة:',
+    adGraceMinUnit: 'دقيقة',
     adGraceExpiredNote: 'انتهت مدة الوصول — شاهد إعلانًا قصيرًا لإعادة تفعيل الكشف التلقائي',
     adGraceExpiredDismiss: 'ليس الآن',
     installPromptTitle: 'أضف إلى الشاشة الرئيسية',
