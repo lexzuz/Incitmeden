@@ -281,9 +281,14 @@ export function useAudioRepeller() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActive, frequency, volume, mode]);
 
-  // Cleanup
+  // Cleanup — stop all nodes before closing context so wildlife-mode
+  // extra nodes (bee oscillators, noise source) don't outlive the component.
   useEffect(() => {
     return () => {
+      extraNodesRef.current.forEach(node => {
+        try { if ('stop' in node) (node as any).stop(); node.disconnect(); } catch {}
+      });
+      extraNodesRef.current = [];
       if (lfoRef.current) { try { lfoRef.current.stop(); lfoRef.current.disconnect(); } catch (e) {} }
       if (oscillatorRef.current) { try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {} }
       if (audioContextRef.current) { audioContextRef.current.close().catch(() => {}); }

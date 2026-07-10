@@ -41,7 +41,7 @@ export default defineConfig({
         name: 'Dog Repeller',
         short_name: 'Dog Repeller',
         description: 'Ultrasonic dog repeller — keep aggressive dogs away',
-        theme_color: '#FF3C00',
+        theme_color: '#FFA100',
         background_color: '#0a0a0a',
         display: 'standalone',
         orientation: 'portrait',
