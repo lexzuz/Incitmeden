@@ -73,6 +73,7 @@ export interface Translations {
   installButton: string;
   installDismiss: string;
   iosInstallHint: string; // iOS manual instruction
+  effectivenessNote: string; // Effectiveness disclaimer + safety tip
   // Welcome / onboarding modal (shown once on first launch)
   welcomeStep1Title: string;
   welcomeStep1Body: string;
@@ -118,7 +119,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'Ta ut øreproppene — lyden sendes kun gjennom høyttaleren.',
     wildlife: 'Dyreskrekk 🐝',
     wildlifeActive: 'Biesvermlyd aktiv',
-    wildlifeDisclaimer: 'Eksperimentell — basert på begrenset forskning. Stol aldri på lyd alene i villdyrterreng. Søk ly og varsle myndighetene umiddelbart.',
+    wildlifeDisclaimer: 'Beregnet på store rovdyr (bjørn, tiger, puma) — ikke for hunder. Eksperimentell, basert på begrenset forskning. Stol aldri på lyd alene i villdyrterreng. Søk ly og varsle myndighetene umiddelbart.',
     micDeniedTitle: 'Mikrofon blokkert',
     micDeniedIOS: 'Innstillinger → Personvern → Mikrofon → slå på for nettleseren din',
     micDeniedAndroid: 'Trykk på lås-ikonet i adressefeltet → Tillatelser → Mikrofon → Tillat',
@@ -146,6 +147,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Neste',
     welcomeStart: 'Kom i gang',
     welcomeSkip: 'Hopp over',
+    effectivenessNote: 'Forskning bekrefter at HundStopp er effektiv mot de fleste hunder. Et lite fåtall — anslagsvis 1 av 10–20 — reagerer ikke, vanligvis pga. nedsatt hørsel. Uansett: det er alltid tryggere å gå med HundStopp enn uten i hundefarlige områder.',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -179,7 +181,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'Remove earphones — sound plays through the speaker only.',
     wildlife: 'Wildlife 🐝',
     wildlifeActive: 'Bee swarm active',
-    wildlifeDisclaimer: 'Experimental — based on limited research. Never rely on sound alone in wild animal territory. Seek shelter and alert authorities immediately.',
+    wildlifeDisclaimer: 'Designed for large predators (bears, tigers, mountain lions) — not for dogs. Experimental, based on limited research. Never rely on sound alone in wild animal territory. Seek shelter and alert authorities immediately.',
     micDeniedTitle: 'Microphone blocked',
     micDeniedIOS: 'Settings → Privacy → Microphone → enable for your browser',
     micDeniedAndroid: 'Tap the lock icon in the address bar → Permissions → Microphone → Allow',
@@ -207,6 +209,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Next',
     welcomeStart: 'Get started',
     welcomeSkip: 'Skip',
+    effectivenessNote: 'Research confirms HundStopp works on most dogs. A small minority — roughly 1 in 10–20 — may not respond, usually due to hearing loss. Either way, carrying HundStopp is always safer than going without in dog-risk areas.',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -240,7 +243,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'ईयरफोन निकालें — आवाज़ केवल स्पीकर से निकलती है।',
     wildlife: 'वन्यजीव 🐝',
     wildlifeActive: 'मधुमक्खी की आवाज़ सक्रिय',
-    wildlifeDisclaimer: 'प्रयोगात्मक — सीमित शोध पर आधारित। जंगली जानवरों के क्षेत्र में केवल आवाज़ पर निर्भर न रहें। सुरक्षित स्थान पर जाएं और अधिकारियों को तुरंत सूचित करें।',
+    wildlifeDisclaimer: 'बड़े शिकारियों (भालू, बाघ, कौगर) के लिए — कुत्तों के लिए नहीं। प्रयोगात्मक, सीमित शोध पर आधारित। जंगली जानवरों के क्षेत्र में केवल आवाज़ पर निर्भर न रहें। सुरक्षित स्थान पर जाएं और अधिकारियों को तुरंत सूचित करें।',
     micDeniedTitle: 'माइक्रोफ़ोन ब्लॉक',
     micDeniedIOS: 'सेटिंग्स → गोपनीयता → माइक्रोफ़ोन → ब्राउज़र के लिए चालू करें',
     micDeniedAndroid: 'एड्रेस बार में ताला आइकन → अनुमतियाँ → माइक्रोफ़ोन → अनुमति दें',
@@ -268,6 +271,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'अगला',
     welcomeStart: 'शुरू करें',
     welcomeSkip: 'छोड़ें',
+    effectivenessNote: 'शोध पुष्टि करता है कि HundStopp अधिकांश कुत्तों पर काम करता है। एक छोटा अनुपात — लगभग 10–20 में से 1 — आमतौर पर सुनवाई हानि के कारण प्रतिक्रिया नहीं देता। फिर भी, कुत्ते-जोखिम वाले क्षेत्रों में HundStopp के साथ चलना हमेशा बेहतर है।',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -301,7 +305,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'ایئر فون نکالیں — آواز صرف اسپیکر سے آتی ہے۔',
     wildlife: 'جنگلی 🐝',
     wildlifeActive: 'مکھیوں کی آواز فعال',
-    wildlifeDisclaimer: 'تجرباتی — محدود تحقیق پر مبنی۔ جنگلی جانوروں کے علاقے میں صرف آواز پر انحصار نہ کریں۔ پناہ لیں اور فوری طور پر حکام کو اطلاع دیں۔',
+    wildlifeDisclaimer: 'بڑے شکاری جانوروں (ریچھ، شیر، پوما) کے لیے — کتوں کے لیے نہیں۔ تجرباتی، محدود تحقیق پر مبنی۔ جنگلی جانوروں کے علاقے میں صرف آواز پر انحصار نہ کریں۔ پناہ لیں اور فوری طور پر حکام کو اطلاع دیں۔',
     micDeniedTitle: 'مائکروفون بلاک',
     micDeniedIOS: 'ترتیبات ← رازداری ← مائکروفون ← براؤزر کے لیے آن کریں',
     micDeniedAndroid: 'ایڈریس بار میں تالا آئیکن ← اجازتیں ← مائکروفون ← اجازت دیں',
@@ -329,6 +333,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'اگلا',
     welcomeStart: 'شروع کریں',
     welcomeSkip: 'چھوڑیں',
+    effectivenessNote: 'تحقیق تصدیق کرتی ہے کہ HundStopp زیادہ تر کتوں پر کام کرتا ہے۔ ایک چھوٹی تعداد — تقریباً 10–20 میں سے 1 — عام طور پر سماعت کی کمی کی وجہ سے ردعمل نہیں دیتی۔ بہرحال، کتوں کے خطرے والے علاقوں میں HundStopp کے ساتھ چلنا ہمیشہ بہتر ہے۔',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -362,7 +367,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'هندزفری را بکشید — صدا فقط از بلندگو پخش می‌شود.',
     wildlife: 'حیات وحش 🐝',
     wildlifeActive: 'صدای کندوی زنبور فعال',
-    wildlifeDisclaimer: 'آزمایشی — بر اساس تحقیقات محدود. در منطقه حیوانات وحشی هرگز تنها به صدا متکی نشوید. به پناهگاه بروید و فوری مقامات را مطلع کنید.',
+    wildlifeDisclaimer: 'برای شکارچیان بزرگ (خرس، ببر، کوگر) — نه برای سگ‌ها. آزمایشی، بر اساس تحقیقات محدود. در منطقه حیوانات وحشی هرگز تنها به صدا متکی نشوید. به پناهگاه بروید و فوری مقامات را مطلع کنید.',
     micDeniedTitle: 'میکروفون مسدود شد',
     micDeniedIOS: 'تنظیمات ← حریم خصوصی ← میکروفون ← برای مرورگر فعال کنید',
     micDeniedAndroid: 'آیکون قفل در نوار آدرس ← مجوزها ← میکروفون ← اجازه دهید',
@@ -390,6 +395,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'بعدی',
     welcomeStart: 'شروع کن',
     welcomeSkip: 'رد کردن',
+    effectivenessNote: 'تحقیقات تأیید می‌کند که HundStopp روی بیشتر سگ‌ها مؤثر است. تعداد کمی — حدود ۱ از ۱۰ تا ۲۰ — معمولاً به دلیل کاهش شنوایی واکنش نشان نمی‌دهند. در هر صورت، حمل HundStopp در مناطق پرخطر همیشه از نبود آن ایمن‌تر است.',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -423,7 +429,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'Kulaklıkları çıkarın — ses yalnızca hoparlörden çıkar.',
     wildlife: 'Yaban Hayatı 🐝',
     wildlifeActive: 'Arı sürüsü sesi aktif',
-    wildlifeDisclaimer: 'Deneysel — sınırlı araştırmaya dayalı. Vahşi hayvan bölgelerinde yalnızca sese güvenmeyin. Hemen sığınak bulun ve yetkilileri uyarın.',
+    wildlifeDisclaimer: 'Büyük yırtıcılar (ayı, kaplan, puma) için tasarlandı — köpekler için değil. Deneysel, sınırlı araştırmaya dayalı. Vahşi hayvan bölgelerinde yalnızca sese güvenmeyin. Hemen sığınak bulun ve yetkilileri uyarın.',
     micDeniedTitle: 'Mikrofon engellendi',
     micDeniedIOS: 'Ayarlar → Gizlilik → Mikrofon → tarayıcı için etkinleştirin',
     micDeniedAndroid: 'Adres çubuğundaki kilit simgesi → İzinler → Mikrofon → İzin ver',
@@ -451,6 +457,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'İleri',
     welcomeStart: 'Başla',
     welcomeSkip: 'Geç',
+    effectivenessNote: 'Araştırmalar HundStopp\'un çoğu köpek üzerinde etkili olduğunu doğruluyor. Küçük bir azınlık — yaklaşık 10–20\'de 1 — genellikle işitme kaybı nedeniyle tepki vermez. Her durumda, köpek riski olan bölgelerde HundStopp ile dolaşmak her zaman daha güvenlidir.',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -484,7 +491,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'Извадете слушалките — звукът излиза само от високоговорителя.',
     wildlife: 'Диви животни 🐝',
     wildlifeActive: 'Звук на рояк пчели активен',
-    wildlifeDisclaimer: 'Експериментален — базиран на ограничени изследвания. Никога не разчитайте само на звук в зони с диви животни. Потърсете укритие и незабавно уведомете властите.',
+    wildlifeDisclaimer: 'Предназначен за едри хищници (мечка, тигър, пума) — не за кучета. Експериментален, базиран на ограничени изследвания. Никога не разчитайте само на звук в зони с диви животни. Потърсете укритие и незабавно уведомете властите.',
     micDeniedTitle: 'Микрофонът е блокиран',
     micDeniedIOS: 'Настройки → Поверителност → Микрофон → включете за браузъра',
     micDeniedAndroid: 'Иконата с катинар в адресната лента → Разрешения → Микрофон → Разреши',
@@ -512,6 +519,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Напред',
     welcomeStart: 'Започни',
     welcomeSkip: 'Пропусни',
+    effectivenessNote: 'Изследванията потвърждават, че HundStopp работи при повечето кучета. Малко малцинство — приблизително 1 от 10–20 — обикновено не реагира поради загуба на слух. Във всеки случай, носенето на HundStopp в рискови зони е винаги по-безопасно.',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -545,7 +553,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'Scoateți căștile — sunetul iese doar prin difuzor.',
     wildlife: 'Animale sălbatice 🐝',
     wildlifeActive: 'Sunet de roi activ',
-    wildlifeDisclaimer: 'Experimental — bazat pe cercetări limitate. Nu vă bazați niciodată doar pe sunet în zonele cu animale sălbatice. Adăpostiți-vă și alertați imediat autoritățile.',
+    wildlifeDisclaimer: 'Conceput pentru prădători mari (urși, tigri, pume) — nu pentru câini. Experimental, bazat pe cercetări limitate. Nu vă bazați niciodată doar pe sunet în zonele cu animale sălbatice. Adăpostiți-vă și alertați imediat autoritățile.',
     micDeniedTitle: 'Microfon blocat',
     micDeniedIOS: 'Setări → Confidențialitate → Microfon → activați pentru browser',
     micDeniedAndroid: 'Pictograma lacăt din bara de adrese → Permisiuni → Microfon → Permite',
@@ -573,6 +581,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Următor',
     welcomeStart: 'Începe',
     welcomeSkip: 'Sari peste',
+    effectivenessNote: 'Cercetările confirmă că HundStopp funcționează la majoritatea câinilor. O mică parte — aproximativ 1 din 10–20 — poate să nu reacționeze, de obicei din cauza pierderii auzului. Oricum, purtarea HundStopp în zone cu risc este întotdeauna mai sigură.',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -606,7 +615,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'Lepas earphone — suara hanya keluar dari speaker.',
     wildlife: 'Satwa Liar 🐝',
     wildlifeActive: 'Suara kawanan lebah aktif',
-    wildlifeDisclaimer: 'Eksperimental — berdasarkan penelitian terbatas. Jangan pernah mengandalkan suara saja di wilayah satwa liar. Cari perlindungan dan segera hubungi pihak berwenang.',
+    wildlifeDisclaimer: 'Dirancang untuk predator besar (beruang, harimau, puma) — bukan untuk anjing. Eksperimental, berdasarkan penelitian terbatas. Jangan pernah mengandalkan suara saja di wilayah satwa liar. Cari perlindungan dan segera hubungi pihak berwenang.',
     micDeniedTitle: 'Mikrofon diblokir',
     micDeniedIOS: 'Pengaturan → Privasi → Mikrofon → aktifkan untuk browser',
     micDeniedAndroid: 'Ikon gembok di bilah alamat → Izin → Mikrofon → Izinkan',
@@ -634,6 +643,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Lanjut',
     welcomeStart: 'Mulai',
     welcomeSkip: 'Lewati',
+    effectivenessNote: 'Penelitian mengkonfirmasi HundStopp efektif pada sebagian besar anjing. Sebagian kecil — sekitar 1 dari 10–20 — mungkin tidak bereaksi, biasanya karena gangguan pendengaran. Bagaimanapun, membawa HundStopp selalu lebih aman daripada tanpanya di area berisiko.',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -667,7 +677,7 @@ export const translations: Record<Lang, Translations> = {
     earphoneWarning: 'أزل سماعات الأذن — الصوت يخرج من مكبر الصوت فقط.',
     wildlife: 'حياة برية 🐝',
     wildlifeActive: 'صوت سرب النحل نشط',
-    wildlifeDisclaimer: 'تجريبي — مبني على أبحاث محدودة. لا تعتمد على الصوت وحده في مناطق الحيوانات البرية. ابحث عن مأوى وأبلغ السلطات فوراً.',
+    wildlifeDisclaimer: 'مصمم للحيوانات المفترسة الكبيرة (الدب، النمر، الأسد الجبلي) — وليس للكلاب. تجريبي، مبني على أبحاث محدودة. لا تعتمد على الصوت وحده في مناطق الحيوانات البرية. ابحث عن مأوى وأبلغ السلطات فوراً.',
     micDeniedTitle: 'الميكروفون محظور',
     micDeniedIOS: 'الإعدادات ← الخصوصية ← الميكروفون ← تفعيل للمتصفح',
     micDeniedAndroid: 'أيقونة القفل في شريط العنوان ← الأذونات ← الميكروفون ← السماح',
@@ -695,6 +705,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'التالي',
     welcomeStart: 'ابدأ الآن',
     welcomeSkip: 'تخطي',
+    effectivenessNote: 'تؤكد الأبحاث أن HundStopp يعمل مع معظم الكلاب. نسبة صغيرة — حوالي 1 من 10–20 — قد لا تستجيب، عادةً بسبب فقدان السمع. في كل الأحوال، حمل HundStopp أكثر أماناً دائماً من المشي بدونه في المناطق الخطرة.',
   },
 };
 

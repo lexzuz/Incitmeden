@@ -611,8 +611,9 @@ export default function Home() {
         />
 
         {/* Footer */}
-        <div className="mt-2 mb-4 w-full text-center px-2">
+        <div className="mt-2 mb-4 w-full text-center px-2 space-y-2">
           <p className="text-[11px] text-muted-foreground/70 leading-relaxed font-medium">{t.info}</p>
+          <p className="text-[10px] text-muted-foreground/50 leading-relaxed font-medium">{t.effectivenessNote}</p>
         </div>
 
       </div>
