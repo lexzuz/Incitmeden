@@ -312,7 +312,11 @@ export default function Home() {
                 <span className="text-xs font-bold text-red-400">{t.micDeniedTitle}</span>
               </div>
               <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
-                {/iphone|ipad|ipod/i.test(navigator.userAgent) ? t.micDeniedIOS : t.micDeniedAndroid}
+                {/iphone|ipad|ipod/i.test(navigator.userAgent)
+                  ? t.micDeniedIOS
+                  : /android/i.test(navigator.userAgent)
+                    ? t.micDeniedAndroid
+                    : t.micDeniedDesktop}
               </p>
               <button
                 onClick={startListening}

@@ -55,6 +55,7 @@ export interface Translations {
   micDeniedTitle: string;
   micDeniedIOS: string;
   micDeniedAndroid: string;
+  micDeniedDesktop: string;
   micDeniedRetry: string;
   // Ad grace countdown
   adGraceRemaining: string;
@@ -103,6 +104,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'Mikrofon blokkert',
     micDeniedIOS: 'Innstillinger → Personvern → Mikrofon → slå på for nettleseren din',
     micDeniedAndroid: 'Trykk på lås-ikonet i adressefeltet → Tillatelser → Mikrofon → Tillat',
+    micDeniedDesktop: 'Klikk på lås-ikonet i adressefeltet → Nettstedstillatelser → Mikrofon → Tillat',
     micDeniedRetry: 'Prøv igjen',
     adGraceRemaining: 'Annonse-fri i:',
     installPromptTitle: 'Legg til på startskjermen',
@@ -147,6 +149,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'Microphone blocked',
     micDeniedIOS: 'Settings → Privacy → Microphone → enable for your browser',
     micDeniedAndroid: 'Tap the lock icon in the address bar → Permissions → Microphone → Allow',
+    micDeniedDesktop: 'Click the lock icon in the address bar → Site settings → Microphone → Allow',
     micDeniedRetry: 'Try again',
     adGraceRemaining: 'Ad-free for:',
     installPromptTitle: 'Add to Home Screen',
@@ -191,6 +194,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'माइक्रोफ़ोन ब्लॉक',
     micDeniedIOS: 'सेटिंग्स → गोपनीयता → माइक्रोफ़ोन → ब्राउज़र के लिए चालू करें',
     micDeniedAndroid: 'एड्रेस बार में ताला आइकन → अनुमतियाँ → माइक्रोफ़ोन → अनुमति दें',
+    micDeniedDesktop: 'एड्रेस बार में ताला आइकन क्लिक करें → साइट सेटिंग्स → माइक्रोफ़ोन → अनुमति दें',
     micDeniedRetry: 'फिर कोशिश करें',
     adGraceRemaining: 'विज्ञापन-मुक्त:',
     installPromptTitle: 'होम स्क्रीन पर जोड़ें',
@@ -235,6 +239,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'مائکروفون بلاک',
     micDeniedIOS: 'ترتیبات ← رازداری ← مائکروفون ← براؤزر کے لیے آن کریں',
     micDeniedAndroid: 'ایڈریس بار میں تالا آئیکن ← اجازتیں ← مائکروفون ← اجازت دیں',
+    micDeniedDesktop: 'ایڈریس بار میں تالا آئیکن کلک کریں ← سائٹ سیٹنگز ← مائکروفون ← اجازت دیں',
     micDeniedRetry: 'دوبارہ کوشش کریں',
     adGraceRemaining: 'اشتہار سے پاک:',
     installPromptTitle: 'ہوم اسکرین پر شامل کریں',
@@ -279,6 +284,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'میکروفون مسدود شد',
     micDeniedIOS: 'تنظیمات ← حریم خصوصی ← میکروفون ← برای مرورگر فعال کنید',
     micDeniedAndroid: 'آیکون قفل در نوار آدرس ← مجوزها ← میکروفون ← اجازه دهید',
+    micDeniedDesktop: 'روی آیکون قفل در نوار آدرس کلیک کنید ← تنظیمات سایت ← میکروفون ← اجازه دهید',
     micDeniedRetry: 'دوباره امتحان کنید',
     adGraceRemaining: 'بدون آگهی تا:',
     installPromptTitle: 'به صفحه اصلی اضافه کنید',
@@ -323,6 +329,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'Mikrofon engellendi',
     micDeniedIOS: 'Ayarlar → Gizlilik → Mikrofon → tarayıcı için etkinleştirin',
     micDeniedAndroid: 'Adres çubuğundaki kilit simgesi → İzinler → Mikrofon → İzin ver',
+    micDeniedDesktop: 'Adres çubuğundaki kilit simgesine tıklayın → Site ayarları → Mikrofon → İzin ver',
     micDeniedRetry: 'Tekrar dene',
     adGraceRemaining: 'Reklamsız kalan:',
     installPromptTitle: 'Ana ekrana ekle',
@@ -367,6 +374,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'Микрофонът е блокиран',
     micDeniedIOS: 'Настройки → Поверителност → Микрофон → включете за браузъра',
     micDeniedAndroid: 'Иконата с катинар в адресната лента → Разрешения → Микрофон → Разреши',
+    micDeniedDesktop: 'Кликнете иконата с катинар в адресната лента → Настройки на сайта → Микрофон → Разреши',
     micDeniedRetry: 'Опитай отново',
     adGraceRemaining: 'Без реклами за:',
     installPromptTitle: 'Добави на началния екран',
@@ -411,6 +419,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'Microfon blocat',
     micDeniedIOS: 'Setări → Confidențialitate → Microfon → activați pentru browser',
     micDeniedAndroid: 'Pictograma lacăt din bara de adrese → Permisiuni → Microfon → Permite',
+    micDeniedDesktop: 'Faceți clic pe pictograma lacăt din bara de adrese → Setări site → Microfon → Permite',
     micDeniedRetry: 'Încearcă din nou',
     adGraceRemaining: 'Fără reclame:',
     installPromptTitle: 'Adaugă pe ecranul principal',
@@ -455,6 +464,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'Mikrofon diblokir',
     micDeniedIOS: 'Pengaturan → Privasi → Mikrofon → aktifkan untuk browser',
     micDeniedAndroid: 'Ikon gembok di bilah alamat → Izin → Mikrofon → Izinkan',
+    micDeniedDesktop: 'Klik ikon gembok di bilah alamat → Setelan situs → Mikrofon → Izinkan',
     micDeniedRetry: 'Coba lagi',
     adGraceRemaining: 'Bebas iklan:',
     installPromptTitle: 'Tambah ke Layar Utama',
@@ -499,6 +509,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedTitle: 'الميكروفون محظور',
     micDeniedIOS: 'الإعدادات ← الخصوصية ← الميكروفون ← تفعيل للمتصفح',
     micDeniedAndroid: 'أيقونة القفل في شريط العنوان ← الأذونات ← الميكروفون ← السماح',
+    micDeniedDesktop: 'انقر أيقونة القفل في شريط العنوان ← إعدادات الموقع ← الميكروفون ← السماح',
     micDeniedRetry: 'حاول مجدداً',
     adGraceRemaining: 'بدون إعلانات لمدة:',
     installPromptTitle: 'أضف إلى الشاشة الرئيسية',
