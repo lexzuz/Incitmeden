@@ -35,6 +35,18 @@ export interface Translations {
   activateMicPrompt: string;
   activateMicButton: string;
   activateMicDismiss: string;
+  // Premium / freemium
+  premiumTitle: string;
+  premiumBenefit: string;
+  premiumPrice: string;
+  premiumUpgrade: string;
+  premiumActive: string;
+  premiumDaysLeft: string; // appended after number, e.g. "728 days remaining"
+  // Ad modal
+  adWatchTitle: string;
+  adWatchSubtitle: string;
+  adSkip: string;
+  adSkipIn: string; // "Skip in" (followed by "Ns")
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -58,6 +70,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'Slå av etter stillhet:',
     activateMicPrompt: 'Auto-deteksjon var på sist — trykk for å aktivere mikrofon',
     activateMicButton: 'Aktiver mikrofon', activateMicDismiss: 'Ikke nå',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'Auto-detect starter automatisk — hver dag',
+    premiumPrice: 'Engangsbetaling · 2 år',
+    premiumUpgrade: 'Oppgrader',
+    premiumActive: 'Premium aktivt',
+    premiumDaysLeft: 'dager igjen',
+    adWatchTitle: 'Se en kort annonse',
+    adWatchSubtitle: 'for å bruke Auto-detect i dag',
+    adSkip: 'Hopp over', adSkipIn: 'Hopp over om',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -79,6 +100,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'Stop after silence:',
     activateMicPrompt: 'Auto-detect was on last time — tap to activate microphone',
     activateMicButton: 'Activate microphone', activateMicDismiss: 'Not now',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'Auto-detect starts automatically — every day',
+    premiumPrice: 'One-time payment · 2 years',
+    premiumUpgrade: 'Upgrade',
+    premiumActive: 'Premium active',
+    premiumDaysLeft: 'days remaining',
+    adWatchTitle: 'Watch a short ad',
+    adWatchSubtitle: 'to use Auto-detect today',
+    adSkip: 'Skip', adSkipIn: 'Skip in',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -100,6 +130,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'चुप्पी के बाद बंद करें:',
     activateMicPrompt: 'पिछली बार ऑटो-डिटेक्ट चालू था — माइक्रोफ़ोन चालू करने के लिए टैप करें',
     activateMicButton: 'माइक्रोफ़ोन चालू करें', activateMicDismiss: 'अभी नहीं',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'ऑटो-डिटेक्ट हर दिन अपने आप चालू होता है',
+    premiumPrice: 'एक बार भुगतान · 2 साल',
+    premiumUpgrade: 'अपग्रेड करें',
+    premiumActive: 'प्रीमियम सक्रिय',
+    premiumDaysLeft: 'दिन शेष',
+    adWatchTitle: 'एक छोटा विज्ञापन देखें',
+    adWatchSubtitle: 'आज Auto-detect उपयोग करने के लिए',
+    adSkip: 'छोड़ें', adSkipIn: 'में छोड़ें',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -121,6 +160,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'خاموشی کے بعد بند کریں:',
     activateMicPrompt: 'پچھلی بار آٹو-ڈیٹیکٹ آن تھا — مائکروفون چالو کرنے کے لیے ٹیپ کریں',
     activateMicButton: 'مائکروفون چالو کریں', activateMicDismiss: 'ابھی نہیں',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'آٹو-ڈیٹیکٹ ہر روز خودکار شروع ہوتا ہے',
+    premiumPrice: 'ایک بار ادائیگی · 2 سال',
+    premiumUpgrade: 'اپ گریڈ کریں',
+    premiumActive: 'پریمیم فعال',
+    premiumDaysLeft: 'دن باقی',
+    adWatchTitle: 'ایک چھوٹا اشتہار دیکھیں',
+    adWatchSubtitle: 'آج Auto-detect استعمال کرنے کے لیے',
+    adSkip: 'چھوڑیں', adSkipIn: 'میں چھوڑیں',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -142,6 +190,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'پس از سکوت خاموش شود:',
     activateMicPrompt: 'دفعه قبل تشخیص خودکار روشن بود — برای فعال‌سازی میکروفون ضربه بزنید',
     activateMicButton: 'فعال‌سازی میکروفون', activateMicDismiss: 'نه الان',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'تشخیص خودکار هر روز شروع می‌شود',
+    premiumPrice: 'پرداخت یکباره · ۲ سال',
+    premiumUpgrade: 'ارتقا',
+    premiumActive: 'پریمیوم فعال',
+    premiumDaysLeft: 'روز باقیمانده',
+    adWatchTitle: 'یک آگهی کوتاه ببینید',
+    adWatchSubtitle: 'برای استفاده از تشخیص خودکار امروز',
+    adSkip: 'رد کردن', adSkipIn: 'رد در',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -163,6 +220,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'Sessizlikte durdur:',
     activateMicPrompt: 'Otomatik algılama son seferinde açıktı — mikrofonu etkinleştirmek için dokunun',
     activateMicButton: 'Mikrofonu etkinleştir', activateMicDismiss: 'Şimdi değil',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'Otomatik algılama her gün başlar',
+    premiumPrice: 'Tek seferlik ödeme · 2 yıl',
+    premiumUpgrade: 'Yükselt',
+    premiumActive: 'Premium aktif',
+    premiumDaysLeft: 'gün kaldı',
+    adWatchTitle: 'Kısa bir reklam izleyin',
+    adWatchSubtitle: 'bugün Otomatik algılamayı kullanmak için',
+    adSkip: 'Atla', adSkipIn: 'Saniye sonra atla:',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -184,6 +250,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'Спри след тишина:',
     activateMicPrompt: 'Авто-засичането беше включено — натиснете за активиране на микрофона',
     activateMicButton: 'Активирай микрофон', activateMicDismiss: 'Не сега',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'Авто-засичането стартира автоматично всеки ден',
+    premiumPrice: 'Еднократно плащане · 2 години',
+    premiumUpgrade: 'Надгради',
+    premiumActive: 'Премиум активен',
+    premiumDaysLeft: 'дни остават',
+    adWatchTitle: 'Гледайте кратка реклама',
+    adWatchSubtitle: 'за да използвате Авто-засичане днес',
+    adSkip: 'Пропусни', adSkipIn: 'Пропусни след',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -205,6 +280,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'Oprește după tăcere:',
     activateMicPrompt: 'Detectarea automată era activă — atingeți pentru a activa microfonul',
     activateMicButton: 'Activează microfonul', activateMicDismiss: 'Nu acum',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'Detectarea auto pornește automat zilnic',
+    premiumPrice: 'Plată unică · 2 ani',
+    premiumUpgrade: 'Actualizează',
+    premiumActive: 'Premium activ',
+    premiumDaysLeft: 'zile rămase',
+    adWatchTitle: 'Urmărește un anunț scurt',
+    adWatchSubtitle: 'pentru a folosi Detectarea auto azi',
+    adSkip: 'Sari', adSkipIn: 'Sari în',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -226,6 +310,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'Hentikan setelah sunyi:',
     activateMicPrompt: 'Deteksi otomatis aktif terakhir kali — ketuk untuk mengaktifkan mikrofon',
     activateMicButton: 'Aktifkan mikrofon', activateMicDismiss: 'Nanti saja',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'Deteksi otomatis mulai setiap hari',
+    premiumPrice: 'Bayar sekali · 2 tahun',
+    premiumUpgrade: 'Tingkatkan',
+    premiumActive: 'Premium aktif',
+    premiumDaysLeft: 'hari tersisa',
+    adWatchTitle: 'Tonton iklan singkat',
+    adWatchSubtitle: 'untuk menggunakan Deteksi otomatis hari ini',
+    adSkip: 'Lewati', adSkipIn: 'Lewati dalam',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -247,6 +340,15 @@ export const translations: Record<Lang, Translations> = {
     silenceLabel: 'إيقاف بعد الصمت:',
     activateMicPrompt: 'كان الكشف التلقائي مفعلاً — اضغط لتفعيل الميكروفون',
     activateMicButton: 'تفعيل الميكروفون', activateMicDismiss: 'ليس الآن',
+    premiumTitle: 'HundStopp Premium',
+    premiumBenefit: 'يبدأ الكشف التلقائي تلقائياً كل يوم',
+    premiumPrice: 'دفعة واحدة · سنتان',
+    premiumUpgrade: 'ترقية',
+    premiumActive: 'بريميوم نشط',
+    premiumDaysLeft: 'أيام متبقية',
+    adWatchTitle: 'شاهد إعلاناً قصيراً',
+    adWatchSubtitle: 'لاستخدام الكشف التلقائي اليوم',
+    adSkip: 'تخطي', adSkipIn: 'تخطي في',
   },
 };
 

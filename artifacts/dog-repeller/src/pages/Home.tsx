@@ -3,18 +3,28 @@ import { useAudioRepeller, SoundMode } from '../hooks/useAudioRepeller';
 import { useBarkDetector } from '../hooks/useBarkDetector';
 import { useLanguage } from '../hooks/useLanguage';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { usePremium, readIsPremium, readIsWithinAdGrace, AD_GRACE_KEY } from '../hooks/usePremium';
 import { LANG_META, type Lang } from '../i18n/translations';
 import AudioMeter from '../components/AudioMeter';
-import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic } from 'lucide-react';
+import AdModal from '../components/AdModal';
+import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic, Star, CheckCircle } from 'lucide-react';
+
+// ---------------------------------------------------------------------------
+// Replace this URL with your Stripe Payment Link.
+// In the Stripe dashboard → Payment Links → After payment →
+// "Don't show confirmation page" → Redirect to:
+//   https://<your-domain>/dog-repeller/?payment=success
+// ---------------------------------------------------------------------------
+const STRIPE_PAYMENT_URL = 'https://buy.stripe.com/REPLACE_WITH_YOUR_LINK';
 
 const AUTO_DETECT_KEY = 'repeller_autodetect';
-
 const LANGS = Object.keys(LANG_META) as Lang[];
-
 
 export default function Home() {
   const { lang, setLang, t, isRTL } = useLanguage();
   const [showLangPicker, setShowLangPicker] = useState(false);
+
+  const { isPremium, daysRemaining } = usePremium();
 
   const {
     isActive, frequency, volume, mode,
@@ -23,49 +33,76 @@ export default function Home() {
     analyserRef,
   } = useAudioRepeller();
 
-  const handleBarkDetected = useCallback(() => {
-    startEmitting();
-  }, [startEmitting]);
-
-  const handleSilence = useCallback(() => {
-    stopSound();
-  }, [stopSound]);
+  const handleBarkDetected = useCallback(() => { startEmitting(); }, [startEmitting]);
+  const handleSilence      = useCallback(() => { stopSound(); },    [stopSound]);
 
   const { state: detectorState, micLevel, startListening, stopListening } =
     useBarkDetector({ onBarkDetected: handleBarkDetected, onSilence: handleSilence });
 
   const isAutoOn = detectorState === 'listening' || detectorState === 'detected' || detectorState === 'requesting';
 
-  // If auto-detect was on last session, show a tap-to-activate prompt instead
-  // of silently starting the mic (browsers require a user gesture).
+  // ---------------------------------------------------------------------------
+  // pendingAutoActivation — show "tap to reactivate mic" banner on load.
+  //   Premium: restored if AUTO_DETECT_KEY === 'true'
+  //   Free:    restored only within 24 h of last ad view (AD_GRACE_KEY)
+  // Both reads are synchronous, so lazy init is safe.
+  // ---------------------------------------------------------------------------
   const [pendingAutoActivation, setPendingAutoActivation] = useState<boolean>(() => {
-    try { return localStorage.getItem(AUTO_DETECT_KEY) === 'true'; } catch { return false; }
+    if (readIsPremium()) {
+      try { return localStorage.getItem(AUTO_DETECT_KEY) === 'true'; } catch { return false; }
+    }
+    return readIsWithinAdGrace();
   });
 
-  // Hold a screen wake lock while the repeller is active OR auto-detect is
-  // listening — prevents Android from dimming/suspending the audio process.
+  const [showAdModal, setShowAdModal] = useState(false);
+
   useWakeLock(isActive || isAutoOn);
 
-  // Write preference only on explicit user actions, never from runtime state.
-  // This prevents the initial idle→false transition from wiping a saved "true".
+  // Only premium users get persistent auto-detect saved to localStorage.
   const saveAutoDetectPref = useCallback((on: boolean) => {
+    if (!isPremium) return;
     try { localStorage.setItem(AUTO_DETECT_KEY, String(on)); } catch {}
-  }, []);
+  }, [isPremium]);
 
+  // ---------------------------------------------------------------------------
+  // Auto-detect toggle
+  // ---------------------------------------------------------------------------
   const handleAutoToggle = useCallback(() => {
     if (isAutoOn) {
       stopListening();
       stopSound();
       saveAutoDetectPref(false);
-    } else {
+      return;
+    }
+
+    if (isPremium) {
+      // Premium: start directly, persist preference
       setPendingAutoActivation(false);
       saveAutoDetectPref(true);
       primeAudioContext();
       startListening();
+    } else {
+      // Free: check 24 h grace since last ad view
+      if (readIsWithinAdGrace()) {
+        setPendingAutoActivation(false);
+        primeAudioContext();
+        startListening();
+      } else {
+        // Must watch ad first
+        setShowAdModal(true);
+      }
     }
-  }, [isAutoOn, stopListening, stopSound, saveAutoDetectPref, primeAudioContext, startListening]);
+  }, [isAutoOn, isPremium, stopListening, stopSound, saveAutoDetectPref, primeAudioContext, startListening]);
 
-  // Called when the user taps the pending-activation banner
+  // Called when ad timer ends or user taps Skip
+  const handleAdComplete = useCallback(() => {
+    setShowAdModal(false);
+    try { localStorage.setItem(AD_GRACE_KEY, String(Date.now())); } catch {}
+    primeAudioContext();
+    startListening();
+  }, [primeAudioContext, startListening]);
+
+  // "Tap to activate mic" banner (restored from last session)
   const handleActivateMic = useCallback(() => {
     setPendingAutoActivation(false);
     saveAutoDetectPref(true);
@@ -73,17 +110,13 @@ export default function Home() {
     startListening();
   }, [saveAutoDetectPref, primeAudioContext, startListening]);
 
-  // User explicitly dismisses — record intent so prompt doesn't reappear
   const handleDismissPending = useCallback(() => {
     setPendingAutoActivation(false);
     saveAutoDetectPref(false);
   }, [saveAutoDetectPref]);
 
-  // When auto-detect is on, the big button only stops/starts the repeller sound —
-  // the bark detector keeps listening and will restart the repeller on next bark.
-  const handleMainButton = useCallback(() => {
-    toggleSound();
-  }, [toggleSound]);
+  // Big button: only toggles sound, bark detector keeps listening
+  const handleMainButton = useCallback(() => { toggleSound(); }, [toggleSound]);
 
   const presets = [
     { label: t.puppy,    freq: 15000, desc: '15 kHz' },
@@ -142,7 +175,7 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Pending mic-activation banner (shown when auto-detect was on last session) */}
+        {/* Pending mic-activation banner */}
         {pendingAutoActivation && !isAutoOn && (
           <div className="w-full mt-4 rounded-2xl border border-primary/50 bg-primary/10 p-4 flex flex-col gap-3 shadow-[0_0_20px_rgba(255,183,3,0.12)]">
             <div className="flex items-start gap-3">
@@ -152,16 +185,12 @@ export default function Home() {
               </p>
             </div>
             <div className="flex gap-2">
-              <button
-                onClick={handleActivateMic}
-                className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest shadow-[0_0_12px_rgba(255,183,3,0.3)] active:scale-95 transition-transform"
-              >
+              <button onClick={handleActivateMic}
+                className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest shadow-[0_0_12px_rgba(255,183,3,0.3)] active:scale-95 transition-transform">
                 {t.activateMicButton}
               </button>
-              <button
-                onClick={handleDismissPending}
-                className="px-4 py-2.5 rounded-xl bg-card border border-border text-xs font-bold text-muted-foreground active:scale-95 transition-transform"
-              >
+              <button onClick={handleDismissPending}
+                className="px-4 py-2.5 rounded-xl bg-card border border-border text-xs font-bold text-muted-foreground active:scale-95 transition-transform">
                 {t.activateMicDismiss}
               </button>
             </div>
@@ -216,7 +245,6 @@ export default function Home() {
               ? 'bg-card/70 border-primary/40'
               : 'bg-card/40 border-border'}`}>
 
-          {/* Header row */}
           <div className="flex items-center justify-between">
             <div className="flex flex-col gap-0.5">
               <span className="text-sm font-black uppercase tracking-widest text-foreground">
@@ -230,7 +258,6 @@ export default function Home() {
               </span>
             </div>
 
-            {/* Toggle */}
             <button
               onClick={handleAutoToggle}
               disabled={detectorState === 'requesting'}
@@ -244,16 +271,13 @@ export default function Home() {
             </button>
           </div>
 
-          {/* Mic level bars */}
           {isAutoOn && (
             <div className="mt-4 flex items-end justify-center gap-[3px] h-8">
               {Array.from({ length: 16 }).map((_, i) => {
                 const center = 1 - Math.abs((i / 15) - 0.5) * 0.5;
                 const active = micLevel * center > (i / 16) * 0.4;
                 return (
-                  <div
-                    key={i}
-                    className="w-[5px] rounded-full transition-all duration-75"
+                  <div key={i} className="w-[5px] rounded-full transition-all duration-75"
                     style={{
                       height: `${Math.max(4, micLevel * center * 32)}px`,
                       backgroundColor: detectorState === 'detected'
@@ -266,7 +290,6 @@ export default function Home() {
             </div>
           )}
 
-
           {detectorState === 'denied' && (
             <div className="mt-3 flex items-center gap-2 text-red-400 text-xs font-medium">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -274,6 +297,48 @@ export default function Home() {
             </div>
           )}
         </div>
+
+        {/* PREMIUM CARD */}
+        {isPremium ? (
+          /* Premium badge */
+          <div className="w-full rounded-[20px] border border-primary/30 bg-primary/5 px-5 py-3 mb-4 flex items-center gap-3">
+            <CheckCircle className="w-4 h-4 text-primary shrink-0" />
+            <div className="flex-1 min-w-0">
+              <span className="text-xs font-black uppercase tracking-widest text-primary">
+                {t.premiumActive}
+              </span>
+              {daysRemaining > 0 && (
+                <span className="text-[10px] text-muted-foreground font-medium ms-2">
+                  · {daysRemaining} {t.premiumDaysLeft}
+                </span>
+              )}
+            </div>
+          </div>
+        ) : (
+          /* Upgrade card */
+          <div className="w-full rounded-[20px] border border-border bg-card/40 px-5 py-4 mb-4 flex items-center gap-4">
+            <Star className="w-5 h-5 text-primary shrink-0" strokeWidth={1.5} />
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-black uppercase tracking-widest text-foreground leading-tight">
+                {t.premiumTitle}
+              </p>
+              <p className="text-[11px] text-muted-foreground font-medium mt-0.5 leading-snug">
+                {t.premiumBenefit}
+              </p>
+              <p className="text-[10px] text-muted-foreground/60 font-bold mt-0.5">
+                {t.premiumPrice}
+              </p>
+            </div>
+            <a
+              href={STRIPE_PAYMENT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider shadow-[0_0_12px_rgba(255,183,3,0.2)] active:scale-95 transition-transform"
+            >
+              {t.premiumUpgrade}
+            </a>
+          </div>
+        )}
 
         {/* Controls */}
         <div className="w-full space-y-6 bg-card/50 backdrop-blur-sm p-6 rounded-[24px] border border-border mb-6">
@@ -347,6 +412,20 @@ export default function Home() {
         </div>
 
       </div>
+
+      {/* Ad modal — rendered outside the scroll container so it covers everything */}
+      {showAdModal && (
+        <AdModal
+          onComplete={handleAdComplete}
+          isRTL={isRTL}
+          strings={{
+            adWatchTitle:    t.adWatchTitle,
+            adWatchSubtitle: t.adWatchSubtitle,
+            adSkip:          t.adSkip,
+            adSkipIn:        t.adSkipIn,
+          }}
+        />
+      )}
     </div>
   );
 }
