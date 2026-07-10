@@ -24,6 +24,15 @@ export function readIsWithinAdGrace(): boolean {
   } catch { return false; }
 }
 
+/** True when the user previously watched an ad but the 24 h grace has since expired. */
+export function readAdGraceExpired(): boolean {
+  try {
+    const raw = localStorage.getItem(AD_GRACE_KEY);
+    if (!raw) return false;
+    return Date.now() - Number(raw) >= AD_GRACE_MS;
+  } catch { return false; }
+}
+
 function computeAdGraceHours(): number {
   try {
     const raw = localStorage.getItem(AD_GRACE_KEY);

@@ -3,7 +3,7 @@ import { useAudioRepeller, SoundMode } from '../hooks/useAudioRepeller';
 import { useBarkDetector } from '../hooks/useBarkDetector';
 import { useLanguage } from '../hooks/useLanguage';
 import { useWakeLock } from '../hooks/useWakeLock';
-import { usePremium, readIsPremium, readIsWithinAdGrace, AD_GRACE_KEY } from '../hooks/usePremium';
+import { usePremium, readIsPremium, readIsWithinAdGrace, readAdGraceExpired, AD_GRACE_KEY } from '../hooks/usePremium';
 import { LANG_META, type Lang } from '../i18n/translations';
 import AudioMeter from '../components/AudioMeter';
 import AdModal from '../components/AdModal';
@@ -58,6 +58,12 @@ export default function Home() {
     return readIsWithinAdGrace();
   });
 
+  // True when the user previously watched an ad but the grace window has since expired.
+  // Cleared once they watch a new ad.
+  const [adGraceExpiredHint, setAdGraceExpiredHint] = useState<boolean>(
+    () => !readIsPremium() && readAdGraceExpired()
+  );
+
   const [showAdModal, setShowAdModal] = useState(false);
 
   useWakeLock(isActive || isAutoOn);
@@ -103,6 +109,7 @@ export default function Home() {
     setShowAdModal(false);
     try { localStorage.setItem(AD_GRACE_KEY, String(Date.now())); } catch {}
     refreshAdGrace();
+    setAdGraceExpiredHint(false);
     primeAudioContext();
     startListening();
   }, [primeAudioContext, startListening, refreshAdGrace]);
@@ -301,6 +308,21 @@ export default function Home() {
             <div className="mt-2 flex items-center gap-1.5 text-[11px] text-primary/60 font-medium">
               <span>⏱</span>
               <span>{t.adGraceRemaining} {adGraceHoursLeft}h</span>
+            </div>
+          )}
+
+          {/* Expired grace — prompt to watch a new ad */}
+          {!isPremium && adGraceExpiredHint && !isAutoOn && detectorState !== 'denied' && (
+            <div className="mt-3 rounded-xl bg-card border border-border p-3 space-y-2">
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                {t.adGraceExpiredNote}
+              </p>
+              <button
+                onClick={() => setShowAdModal(true)}
+                className="w-full py-2 rounded-lg bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest shadow-[0_0_12px_rgba(255,183,3,0.25)] active:scale-95 transition-transform"
+              >
+                {t.adWatchTitle}
+              </button>
             </div>
           )}
 
