@@ -2,8 +2,9 @@ import { useRef, useState, useCallback, useEffect } from 'react';
 
 export type SoundMode = 'continuous' | 'pulse';
 
+const FREQUENCY_HZ = 20000; // fixed at max — no slider
+
 const STORAGE_KEYS = {
-  frequency: 'repeller_frequency',
   volume: 'repeller_volume',
   mode: 'repeller_mode',
 } as const;
@@ -27,7 +28,6 @@ function loadMode(): SoundMode {
 
 export function useAudioRepeller() {
   const [isActive, setIsActive] = useState(false);
-  const [frequency, setFrequency] = useState(() => loadNumber(STORAGE_KEYS.frequency, 18000));
   const [volume, setVolume] = useState(() => loadNumber(STORAGE_KEYS.volume, 80));
   const [mode, setMode] = useState<SoundMode>(loadMode);
 
@@ -128,27 +128,17 @@ export function useAudioRepeller() {
     if (isActive) {
       stopSound();
     } else {
-      startSound(frequency, volume, mode);
+      startSound(FREQUENCY_HZ, volume, mode);
     }
-  }, [isActive, frequency, volume, mode, startSound, stopSound]);
+  }, [isActive, volume, mode, startSound, stopSound]);
 
   // Persist settings to localStorage
-  useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEYS.frequency, String(frequency)); } catch {}
-  }, [frequency]);
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEYS.volume, String(volume)); } catch {}
   }, [volume]);
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEYS.mode, mode); } catch {}
   }, [mode]);
-
-  // Update frequency smoothly
-  useEffect(() => {
-    if (isActive && audioContextRef.current && oscillatorRef.current) {
-      oscillatorRef.current.frequency.setValueAtTime(frequency, audioContextRef.current.currentTime);
-    }
-  }, [frequency, isActive]);
 
   // Update volume smoothly (continuous only)
   useEffect(() => {
@@ -159,7 +149,7 @@ export function useAudioRepeller() {
 
   // Restart when mode changes
   useEffect(() => {
-    if (isActive) startSound(frequency, volume, mode);
+    if (isActive) startSound(FREQUENCY_HZ, volume, mode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
@@ -182,15 +172,13 @@ export function useAudioRepeller() {
       // Step 2 — check oscillator liveness regardless of context state.
       // If the ref is gone the graph was killed; rebuild it.
       if (!oscillatorRef.current) {
-        startSound(frequency, volume, mode);
+        startSound(FREQUENCY_HZ, volume, mode);
       }
     }, 5_000);
 
     return () => clearInterval(interval);
-    // frequency/volume/mode captured intentionally so watchdog uses current
-    // settings if it needs to recreate the audio graph.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, frequency, volume, mode]);
+  }, [isActive, volume, mode]);
 
   // Cleanup
   useEffect(() => {
@@ -214,12 +202,12 @@ export function useAudioRepeller() {
 
   // Expose startSound so bark detector can trigger repeller programmatically
   const startEmitting = useCallback(() => {
-    startSound(frequency, volume, mode);
-  }, [startSound, frequency, volume, mode]);
+    startSound(FREQUENCY_HZ, volume, mode);
+  }, [startSound, volume, mode]);
 
   return {
-    isActive, frequency, volume, mode,
-    setFrequency, setVolume, setMode,
+    isActive, volume, mode,
+    setVolume, setMode,
     toggleSound, stopSound, startEmitting, primeAudioContext,
     analyserRef,
   };

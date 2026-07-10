@@ -27,8 +27,8 @@ export default function Home() {
   const { isPremium, daysRemaining } = usePremium();
 
   const {
-    isActive, frequency, volume, mode,
-    setFrequency, setVolume, setMode,
+    isActive, volume, mode,
+    setVolume, setMode,
     toggleSound, stopSound, startEmitting, primeAudioContext,
     analyserRef,
   } = useAudioRepeller();
@@ -119,12 +119,6 @@ export default function Home() {
 
   // Big button: only toggles sound, bark detector keeps listening
   const handleMainButton = useCallback(() => { toggleSound(); }, [toggleSound]);
-
-  const presets = [
-    { label: t.puppy,    freq: 15000, desc: '15 kHz' },
-    { label: t.standard, freq: 18000, desc: '18 kHz' },
-    { label: t.intense,  freq: 20000, desc: '20 kHz' },
-  ];
 
   const autoStatusText = () => {
     if (pendingAutoActivation && !isAutoOn) return t.activateMicButton;
@@ -234,7 +228,7 @@ export default function Home() {
             <AudioMeter analyserRef={analyserRef} isActive={isActive} />
             <span className={`text-lg font-bold tracking-wide transition-colors duration-300 ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
               {isActive
-                ? `${mode === 'pulse' ? t.pulsing : t.sending}: ${(frequency / 1000).toFixed(1)} kHz`
+                ? `${mode === 'pulse' ? t.pulsing : t.sending}: 20 kHz`
                 : t.inactive}
             </span>
           </div>
@@ -363,38 +357,6 @@ export default function Home() {
                     : <><Radio className="w-3.5 h-3.5" />{t.pulse}</>}
                 </button>
               ))}
-            </div>
-          </div>
-
-          {/* Presets */}
-          <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block">{t.presets}</label>
-            <div className="grid grid-cols-3 gap-2">
-              {presets.map((p) => (
-                <button key={p.freq} onClick={() => setFrequency(p.freq)}
-                  className={`flex flex-col items-center py-2.5 px-2 rounded-xl text-center transition-all duration-200 border
-                    ${frequency === p.freq
-                      ? 'bg-primary text-primary-foreground border-primary shadow-[0_0_12px_rgba(255,183,3,0.25)]'
-                      : 'bg-card text-muted-foreground border-border hover:border-primary/40'}`}>
-                  <span className="text-[11px] font-black uppercase tracking-wider">{p.label}</span>
-                  <span className="text-[10px] font-bold opacity-70 mt-0.5">{p.desc}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Frequency slider */}
-          <div className="space-y-1">
-            <div className="flex justify-between items-end mb-2">
-              <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.frequency}</label>
-              <span className="text-lg font-black text-primary font-mono tracking-tight">
-                {(frequency / 1000).toFixed(1)} kHz
-              </span>
-            </div>
-            <input type="range" min="15000" max="20000" step="100" value={frequency}
-              onChange={(e) => setFrequency(Number(e.target.value))} aria-label={t.frequency} />
-            <div className="flex justify-between text-[10px] text-muted-foreground/60 font-bold tracking-wider pt-1">
-              <span>15 kHz</span><span>20 kHz</span>
             </div>
           </div>
 
