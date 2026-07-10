@@ -40,6 +40,8 @@ export default function Home() {
     useBarkDetector({ onBarkDetected: handleBarkDetected, onSilence: handleSilence });
 
   const isAutoOn = detectorState === 'listening' || detectorState === 'detected' || detectorState === 'requesting';
+  // Toggle looks "on" when actually active OR when a preference is saved but awaiting mic gesture
+  // (browsers require a user gesture before granting mic access)
 
   // ---------------------------------------------------------------------------
   // pendingAutoActivation — show "tap to reactivate mic" banner on load.
@@ -125,6 +127,7 @@ export default function Home() {
   ];
 
   const autoStatusText = () => {
+    if (pendingAutoActivation && !isAutoOn) return t.activateMicButton;
     switch (detectorState) {
       case 'requesting': return t.requesting;
       case 'listening':  return t.listening;
@@ -241,7 +244,7 @@ export default function Home() {
         <div className={`w-full rounded-[24px] border p-5 mb-4 transition-all duration-300
           ${detectorState === 'detected'
             ? 'bg-primary/10 border-primary shadow-[0_0_20px_rgba(255,183,3,0.15)]'
-            : isAutoOn
+            : isAutoOn || pendingAutoActivation
               ? 'bg-card/70 border-primary/40'
               : 'bg-card/40 border-border'}`}>
 
@@ -253,7 +256,8 @@ export default function Home() {
               <span className={`text-xs font-medium transition-colors duration-200
                 ${detectorState === 'detected' ? 'text-primary' :
                   detectorState === 'denied' ? 'text-red-400' :
-                  isAutoOn ? 'text-primary/70' : 'text-muted-foreground'}`}>
+                  isAutoOn ? 'text-primary/70' :
+                  pendingAutoActivation ? 'text-primary/50' : 'text-muted-foreground'}`}>
                 {autoStatusText()}
               </span>
             </div>
@@ -262,12 +266,13 @@ export default function Home() {
               onClick={handleAutoToggle}
               disabled={detectorState === 'requesting'}
               className={`relative w-14 h-7 rounded-full transition-all duration-300 focus:outline-none
-                ${isAutoOn ? 'bg-primary' : 'bg-border'}
-                ${detectorState === 'requesting' ? 'opacity-60' : ''}`}
+                ${isAutoOn || pendingAutoActivation ? 'bg-primary' : 'bg-border'}
+                ${detectorState === 'requesting' ? 'opacity-60' : ''}
+                ${pendingAutoActivation && !isAutoOn ? 'opacity-80' : ''}`}
               aria-label={t.autoMode}
             >
               <span className={`absolute top-0.5 w-6 h-6 rounded-full bg-white shadow-md transition-all duration-300
-                ${isAutoOn ? 'left-[calc(100%-1.625rem)]' : 'left-0.5'}`} />
+                ${isAutoOn || pendingAutoActivation ? 'left-[calc(100%-1.625rem)]' : 'left-0.5'}`} />
             </button>
           </div>
 
