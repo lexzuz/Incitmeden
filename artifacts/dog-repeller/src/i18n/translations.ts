@@ -51,6 +51,12 @@ export interface Translations {
   wildlife: string;
   wildlifeActive: string;
   wildlifeDisclaimer: string;
+  // PWA install prompt
+  installPromptTitle: string;
+  installPromptBody: string;
+  installButton: string;
+  installDismiss: string;
+  iosInstallHint: string; // iOS manual instruction
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -87,6 +93,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'Dyreskrekk 🐝',
     wildlifeActive: 'Biesvermlyd aktiv',
     wildlifeDisclaimer: 'Eksperimentell — basert på begrenset forskning. Stol aldri på lyd alene i villdyrterreng. Søk ly og varsle myndighetene umiddelbart.',
+    installPromptTitle: 'Legg til på startskjermen',
+    installPromptBody: 'Installer HundStopp for rask tilgang med ett trykk — ingen appbutikk nødvendig.',
+    installButton: 'Installer app',
+    installDismiss: 'Ikke nå',
+    iosInstallHint: 'Trykk Del → Legg til på Hjem-skjerm',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -121,6 +132,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'Wildlife 🐝',
     wildlifeActive: 'Bee swarm active',
     wildlifeDisclaimer: 'Experimental — based on limited research. Never rely on sound alone in wild animal territory. Seek shelter and alert authorities immediately.',
+    installPromptTitle: 'Add to Home Screen',
+    installPromptBody: 'Install HundStopp for quick one-tap access — no app store needed.',
+    installButton: 'Install App',
+    installDismiss: 'Not now',
+    iosInstallHint: 'Tap Share → Add to Home Screen',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -155,6 +171,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'वन्यजीव 🐝',
     wildlifeActive: 'मधुमक्खी की आवाज़ सक्रिय',
     wildlifeDisclaimer: 'प्रयोगात्मक — सीमित शोध पर आधारित। जंगली जानवरों के क्षेत्र में केवल आवाज़ पर निर्भर न रहें। सुरक्षित स्थान पर जाएं और अधिकारियों को तुरंत सूचित करें।',
+    installPromptTitle: 'होम स्क्रीन पर जोड़ें',
+    installPromptBody: 'HundStopp इंस्टॉल करें — एक टैप में तुरंत उपयोग, कोई ऐप स्टोर नहीं।',
+    installButton: 'ऐप इंस्टॉल करें',
+    installDismiss: 'अभी नहीं',
+    iosInstallHint: 'शेयर → होम स्क्रीन पर जोड़ें टैप करें',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -189,6 +210,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'جنگلی 🐝',
     wildlifeActive: 'مکھیوں کی آواز فعال',
     wildlifeDisclaimer: 'تجرباتی — محدود تحقیق پر مبنی۔ جنگلی جانوروں کے علاقے میں صرف آواز پر انحصار نہ کریں۔ پناہ لیں اور فوری طور پر حکام کو اطلاع دیں۔',
+    installPromptTitle: 'ہوم اسکرین پر شامل کریں',
+    installPromptBody: 'HundStopp انسٹال کریں — ایک ٹیپ میں فوری رسائی، کوئی ایپ اسٹور نہیں۔',
+    installButton: 'ایپ انسٹال کریں',
+    installDismiss: 'ابھی نہیں',
+    iosInstallHint: 'شیئر → ہوم اسکرین پر شامل کریں ٹیپ کریں',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -223,6 +249,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'حیات وحش 🐝',
     wildlifeActive: 'صدای کندوی زنبور فعال',
     wildlifeDisclaimer: 'آزمایشی — بر اساس تحقیقات محدود. در منطقه حیوانات وحشی هرگز تنها به صدا متکی نشوید. به پناهگاه بروید و فوری مقامات را مطلع کنید.',
+    installPromptTitle: 'به صفحه اصلی اضافه کنید',
+    installPromptBody: 'HundStopp را نصب کنید — دسترسی سریع با یک ضربه، بدون فروشگاه برنامه.',
+    installButton: 'نصب برنامه',
+    installDismiss: 'نه الان',
+    iosInstallHint: 'اشتراک‌گذاری → افزودن به صفحه اصلی را ضربه بزنید',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -257,6 +288,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'Yaban Hayatı 🐝',
     wildlifeActive: 'Arı sürüsü sesi aktif',
     wildlifeDisclaimer: 'Deneysel — sınırlı araştırmaya dayalı. Vahşi hayvan bölgelerinde yalnızca sese güvenmeyin. Hemen sığınak bulun ve yetkilileri uyarın.',
+    installPromptTitle: 'Ana ekrana ekle',
+    installPromptBody: 'HundStopp\'u yükle — tek dokunuşla hızlı erişim, uygulama mağazası gerekmez.',
+    installButton: 'Uygulamayı yükle',
+    installDismiss: 'Şimdi değil',
+    iosInstallHint: 'Paylaş → Ana Ekrana Ekle\'ye dokun',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -291,6 +327,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'Диви животни 🐝',
     wildlifeActive: 'Звук на рояк пчели активен',
     wildlifeDisclaimer: 'Експериментален — базиран на ограничени изследвания. Никога не разчитайте само на звук в зони с диви животни. Потърсете укритие и незабавно уведомете властите.',
+    installPromptTitle: 'Добави на началния екран',
+    installPromptBody: 'Инсталирай HundStopp — бърз достъп с едно докосване, без магазин за приложения.',
+    installButton: 'Инсталирай приложението',
+    installDismiss: 'Не сега',
+    iosInstallHint: 'Натисни Сподели → Добави на началния екран',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -325,6 +366,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'Animale sălbatice 🐝',
     wildlifeActive: 'Sunet de roi activ',
     wildlifeDisclaimer: 'Experimental — bazat pe cercetări limitate. Nu vă bazați niciodată doar pe sunet în zonele cu animale sălbatice. Adăpostiți-vă și alertați imediat autoritățile.',
+    installPromptTitle: 'Adaugă pe ecranul principal',
+    installPromptBody: 'Instalează HundStopp — acces rapid cu o singură atingere, fără magazin de aplicații.',
+    installButton: 'Instalează aplicația',
+    installDismiss: 'Nu acum',
+    iosInstallHint: 'Atinge Partajează → Adaugă pe ecranul principal',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -359,6 +405,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'Satwa Liar 🐝',
     wildlifeActive: 'Suara kawanan lebah aktif',
     wildlifeDisclaimer: 'Eksperimental — berdasarkan penelitian terbatas. Jangan pernah mengandalkan suara saja di wilayah satwa liar. Cari perlindungan dan segera hubungi pihak berwenang.',
+    installPromptTitle: 'Tambah ke Layar Utama',
+    installPromptBody: 'Instal HundStopp — akses cepat satu ketukan, tanpa toko aplikasi.',
+    installButton: 'Instal Aplikasi',
+    installDismiss: 'Nanti saja',
+    iosInstallHint: 'Ketuk Bagikan → Tambah ke Layar Utama',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -393,6 +444,11 @@ export const translations: Record<Lang, Translations> = {
     wildlife: 'حياة برية 🐝',
     wildlifeActive: 'صوت سرب النحل نشط',
     wildlifeDisclaimer: 'تجريبي — مبني على أبحاث محدودة. لا تعتمد على الصوت وحده في مناطق الحيوانات البرية. ابحث عن مأوى وأبلغ السلطات فوراً.',
+    installPromptTitle: 'أضف إلى الشاشة الرئيسية',
+    installPromptBody: 'ثبّت HundStopp للوصول السريع بنقرة واحدة — بدون متجر تطبيقات.',
+    installButton: 'تثبيت التطبيق',
+    installDismiss: 'ليس الآن',
+    iosInstallHint: 'اضغط مشاركة ← أضف إلى الشاشة الرئيسية',
   },
 };
 

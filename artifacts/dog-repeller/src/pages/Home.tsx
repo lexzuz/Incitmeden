@@ -7,6 +7,7 @@ import { usePremium, readIsPremium, readIsWithinAdGrace, AD_GRACE_KEY } from '..
 import { LANG_META, type Lang } from '../i18n/translations';
 import AudioMeter from '../components/AudioMeter';
 import AdModal from '../components/AdModal';
+import InstallPrompt from '../components/InstallPrompt';
 import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic, Star, CheckCircle } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
@@ -27,8 +28,8 @@ export default function Home() {
   const { isPremium, daysRemaining } = usePremium();
 
   const {
-    isActive, volume, mode,
-    setVolume, setMode,
+    isActive, frequency, volume, mode,
+    setFrequency, setVolume, setMode,
     toggleSound, stopSound, startEmitting, primeAudioContext,
     analyserRef,
   } = useAudioRepeller();
@@ -229,7 +230,7 @@ export default function Home() {
             <span className={`text-lg font-bold tracking-wide transition-colors duration-300 ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
               {isActive
                 ? mode === 'wildlife' ? t.wildlifeActive
-                  : `${mode === 'pulse' ? t.pulsing : t.sending}: 20 kHz`
+                  : `${mode === 'pulse' ? t.pulsing : t.sending}: ${(frequency / 1000).toFixed(1)} kHz`
                 : t.inactive}
             </span>
           </div>
@@ -376,6 +377,42 @@ export default function Home() {
             )}
           </div>
 
+          {/* Presets */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block">{t.presets}</label>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                { label: t.puppy,    freq: 15000, desc: '15 kHz' },
+                { label: t.standard, freq: 18000, desc: '18 kHz' },
+                { label: t.intense,  freq: 20000, desc: '20 kHz' },
+              ]).map((p) => (
+                <button key={p.freq} onClick={() => setFrequency(p.freq)}
+                  className={`flex flex-col items-center py-2.5 px-2 rounded-xl text-center transition-all duration-200 border
+                    ${frequency === p.freq
+                      ? 'bg-primary text-primary-foreground border-primary shadow-[0_0_12px_rgba(255,183,3,0.25)]'
+                      : 'bg-card text-muted-foreground border-border hover:border-primary/40'}`}>
+                  <span className="text-[11px] font-black uppercase tracking-wider">{p.label}</span>
+                  <span className="text-[10px] font-bold opacity-70 mt-0.5">{p.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Frequency slider */}
+          <div className="space-y-1">
+            <div className="flex justify-between items-end mb-2">
+              <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t.frequency}</label>
+              <span className="text-lg font-black text-primary font-mono tracking-tight">
+                {(frequency / 1000).toFixed(1)} kHz
+              </span>
+            </div>
+            <input type="range" min="15000" max="20000" step="100" value={frequency}
+              onChange={(e) => setFrequency(Number(e.target.value))} aria-label={t.frequency} />
+            <div className="flex justify-between text-[10px] text-muted-foreground/60 font-bold tracking-wider pt-1">
+              <span>15 kHz</span><span>20 kHz</span>
+            </div>
+          </div>
+
           {/* Volume */}
           <div className="space-y-1">
             <div className="flex justify-between items-end mb-2">
@@ -396,6 +433,18 @@ export default function Home() {
             <p className="text-[11px] text-amber-300/90 leading-relaxed font-medium">{t.earphoneWarning}</p>
           </div>
         )}
+
+        {/* Install prompt */}
+        <InstallPrompt
+          strings={{
+            installPromptTitle: t.installPromptTitle,
+            installPromptBody:  t.installPromptBody,
+            installButton:      t.installButton,
+            installDismiss:     t.installDismiss,
+            iosInstallHint:     t.iosInstallHint,
+          }}
+          isRTL={isRTL}
+        />
 
         {/* Footer */}
         <div className="mt-2 mb-4 w-full text-center px-2">
