@@ -8,6 +8,7 @@ import { LANG_META, type Lang } from '../i18n/translations';
 import AudioMeter from '../components/AudioMeter';
 import AdModal from '../components/AdModal';
 import InstallPrompt from '../components/InstallPrompt';
+import WelcomeModal, { hasSeenWelcome } from '../components/WelcomeModal';
 import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic, Star, CheckCircle } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
@@ -24,6 +25,7 @@ const LANGS = Object.keys(LANG_META) as Lang[];
 export default function Home() {
   const { lang, setLang, t, isRTL } = useLanguage();
   const [showLangPicker, setShowLangPicker] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(() => !hasSeenWelcome());
 
   const { isPremium, daysRemaining, adGraceHoursLeft, refreshAdGrace } = usePremium();
   const [hasUsedRepeller, setHasUsedRepeller] = useState(false);
@@ -516,6 +518,22 @@ export default function Home() {
             adSkip:          t.adSkip,
             adSkipIn:        t.adSkipIn,
           }}
+        />
+      )}
+
+      {/* Welcome onboarding — shown once on first launch */}
+      {showWelcome && (
+        <WelcomeModal
+          onDone={() => setShowWelcome(false)}
+          isRTL={isRTL}
+          steps={[
+            { emoji: '🔊', title: t.welcomeStep1Title, body: t.welcomeStep1Body },
+            { emoji: '📱', title: t.welcomeStep2Title, body: t.welcomeStep2Body },
+            { emoji: '⭐', title: t.welcomeStep3Title, body: t.welcomeStep3Body },
+          ]}
+          labelNext={t.welcomeNext}
+          labelStart={t.welcomeStart}
+          labelSkip={t.welcomeSkip}
         />
       )}
     </div>

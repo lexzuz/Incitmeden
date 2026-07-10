@@ -67,6 +67,16 @@ export interface Translations {
   installButton: string;
   installDismiss: string;
   iosInstallHint: string; // iOS manual instruction
+  // Welcome / onboarding modal (shown once on first launch)
+  welcomeStep1Title: string;
+  welcomeStep1Body: string;
+  welcomeStep2Title: string;
+  welcomeStep2Body: string;
+  welcomeStep3Title: string;
+  welcomeStep3Body: string;
+  welcomeNext: string;
+  welcomeStart: string;
+  welcomeSkip: string;
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -115,6 +125,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'Installer app',
     installDismiss: 'Ikke nå',
     iosInstallHint: 'Trykk Del → Legg til på Hjem-skjerm',
+    welcomeStep1Title: 'Ultralyd mot hunder',
+    welcomeStep1Body: 'Sender 20 kHz lydbølger som hunder hører tydelig — men som er usynlig for oss. Helt trygt for mennesker.',
+    welcomeStep2Title: 'Slik bruker du appen',
+    welcomeStep2Body: 'Hold telefonen mot hunden og trykk på den store knappen. Jo nærmere, jo sterkere effekt. Rekkevidde: 5–10 meter.',
+    welcomeStep3Title: 'Gratis og Premium',
+    welcomeStep3Body: 'Gratis: trykk manuelt eller se en kort annonse for auto-detect. Premium: full auto-detect alltid, ingen annonser.',
+    welcomeNext: 'Neste',
+    welcomeStart: 'Kom i gang',
+    welcomeSkip: 'Hopp over',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -161,6 +180,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'Install App',
     installDismiss: 'Not now',
     iosInstallHint: 'Tap Share → Add to Home Screen',
+    welcomeStep1Title: 'Ultrasound against dogs',
+    welcomeStep1Body: 'Emits 20 kHz sound waves that dogs hear clearly — but are completely inaudible to humans. Totally safe.',
+    welcomeStep2Title: 'How to use the app',
+    welcomeStep2Body: 'Point your phone at the dog and press the big button. The closer you are, the stronger the effect. Range: 5–10 metres.',
+    welcomeStep3Title: 'Free and Premium',
+    welcomeStep3Body: 'Free: tap manually or watch a short ad to enable auto-detect. Premium: always-on auto-detect, no ads.',
+    welcomeNext: 'Next',
+    welcomeStart: 'Get started',
+    welcomeSkip: 'Skip',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -207,6 +235,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'ऐप इंस्टॉल करें',
     installDismiss: 'अभी नहीं',
     iosInstallHint: 'शेयर → होम स्क्रीन पर जोड़ें टैप करें',
+    welcomeStep1Title: 'कुत्तों के विरुद्ध अल्ट्रासाउंड',
+    welcomeStep1Body: '20 kHz ध्वनि तरंगें जो कुत्ते स्पष्ट सुनते हैं — लेकिन इंसानों को नहीं सुनाई देतीं। पूरी तरह सुरक्षित।',
+    welcomeStep2Title: 'ऐप कैसे उपयोग करें',
+    welcomeStep2Body: 'फोन को कुत्ते की ओर रखें और बड़ा बटन दबाएं। जितना पास, उतना प्रभाव। दायरा: 5–10 मीटर।',
+    welcomeStep3Title: 'मुफ़्त और प्रीमियम',
+    welcomeStep3Body: 'मुफ़्त: मैन्युअल दबाएं या ऑटो-डिटेक्ट के लिए एक छोटा विज्ञापन देखें। प्रीमियम: हमेशा ऑटो-डिटेक्ट, कोई विज्ञापन नहीं।',
+    welcomeNext: 'अगला',
+    welcomeStart: 'शुरू करें',
+    welcomeSkip: 'छोड़ें',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -253,6 +290,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'ایپ انسٹال کریں',
     installDismiss: 'ابھی نہیں',
     iosInstallHint: 'شیئر → ہوم اسکرین پر شامل کریں ٹیپ کریں',
+    welcomeStep1Title: 'کتوں کے خلاف الٹراساؤنڈ',
+    welcomeStep1Body: '20 kHz آواز کی لہریں جو کتے واضح سنتے ہیں — لیکن انسانوں کو سنائی نہیں دیتیں۔ مکمل طور پر محفوظ۔',
+    welcomeStep2Title: 'ایپ کیسے استعمال کریں',
+    welcomeStep2Body: 'فون کو کتے کی طرف رکھیں اور بڑا بٹن دبائیں۔ جتنا قریب، اتنا زیادہ اثر۔ رینج: 5–10 میٹر۔',
+    welcomeStep3Title: 'مفت اور پریمیم',
+    welcomeStep3Body: 'مفت: دستی دبائیں یا آٹو-ڈیٹیکٹ کے لیے ایک چھوٹا اشتہار دیکھیں۔ پریمیم: ہمیشہ آٹو-ڈیٹیکٹ، کوئی اشتہار نہیں۔',
+    welcomeNext: 'اگلا',
+    welcomeStart: 'شروع کریں',
+    welcomeSkip: 'چھوڑیں',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -299,6 +345,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'نصب برنامه',
     installDismiss: 'نه الان',
     iosInstallHint: 'اشتراک‌گذاری → افزودن به صفحه اصلی را ضربه بزنید',
+    welcomeStep1Title: 'اولتراسوند علیه سگ‌ها',
+    welcomeStep1Body: 'امواج صوتی ۲۰ کیلوهرتز که سگ‌ها به وضوح می‌شنوند — اما برای انسان‌ها کاملاً نامرئی است. کاملاً ایمن.',
+    welcomeStep2Title: 'نحوه استفاده از برنامه',
+    welcomeStep2Body: 'گوشی را به سمت سگ بگیرید و دکمه بزرگ را فشار دهید. هرچه نزدیک‌تر، تأثیر بیشتر. برد: ۵ تا ۱۰ متر.',
+    welcomeStep3Title: 'رایگان و پریمیوم',
+    welcomeStep3Body: 'رایگان: دستی یا مشاهده آگهی کوتاه برای تشخیص خودکار. پریمیوم: تشخیص خودکار همیشگی، بدون آگهی.',
+    welcomeNext: 'بعدی',
+    welcomeStart: 'شروع کن',
+    welcomeSkip: 'رد کردن',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -345,6 +400,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'Uygulamayı yükle',
     installDismiss: 'Şimdi değil',
     iosInstallHint: 'Paylaş → Ana Ekrana Ekle\'ye dokun',
+    welcomeStep1Title: 'Köpeklere karşı ultrason',
+    welcomeStep1Body: 'Köpeklerin net duyduğu — ama insanlar için tamamen duyulmaz olan 20 kHz ses dalgaları yayar. Tamamen güvenli.',
+    welcomeStep2Title: 'Uygulamayı nasıl kullanırsınız',
+    welcomeStep2Body: 'Telefonu köpeğe doğrultun ve büyük butona basın. Ne kadar yakın, etki o kadar güçlü. Menzil: 5–10 metre.',
+    welcomeStep3Title: 'Ücretsiz ve Premium',
+    welcomeStep3Body: 'Ücretsiz: manuel tuşlayın veya otomatik algılama için kısa reklam izleyin. Premium: her zaman otomatik algılama, reklam yok.',
+    welcomeNext: 'İleri',
+    welcomeStart: 'Başla',
+    welcomeSkip: 'Geç',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -391,6 +455,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'Инсталирай приложението',
     installDismiss: 'Не сега',
     iosInstallHint: 'Натисни Сподели → Добави на началния екран',
+    welcomeStep1Title: 'Ултразвук срещу кучета',
+    welcomeStep1Body: 'Излъчва 20 kHz звукови вълни, които кучетата чуват ясно — но са напълно нечуваеми за хората. Напълно безопасно.',
+    welcomeStep2Title: 'Как да използвате приложението',
+    welcomeStep2Body: 'Насочете телефона към кучето и натиснете големия бутон. Колкото по-близо, толкова по-силен ефект. Обхват: 5–10 метра.',
+    welcomeStep3Title: 'Безплатен и Премиум',
+    welcomeStep3Body: 'Безплатен: натискайте ръчно или гледайте кратка реклама за авто-детектиране. Премиум: постоянно авто-детектиране, без реклами.',
+    welcomeNext: 'Напред',
+    welcomeStart: 'Започни',
+    welcomeSkip: 'Пропусни',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -437,6 +510,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'Instalează aplicația',
     installDismiss: 'Nu acum',
     iosInstallHint: 'Atinge Partajează → Adaugă pe ecranul principal',
+    welcomeStep1Title: 'Ultrasunete împotriva câinilor',
+    welcomeStep1Body: 'Emite unde sonore de 20 kHz pe care câinii le aud clar — dar sunt inaudibile pentru oameni. Complet sigur.',
+    welcomeStep2Title: 'Cum se folosește aplicația',
+    welcomeStep2Body: 'Îndreptați telefonul spre câine și apăsați butonul mare. Cu cât mai aproape, cu atât efectul e mai puternic. Rază: 5–10 metri.',
+    welcomeStep3Title: 'Gratuit și Premium',
+    welcomeStep3Body: 'Gratuit: apasă manual sau urmărește un scurt anunț pentru auto-detectare. Premium: auto-detectare mereu activă, fără reclame.',
+    welcomeNext: 'Următor',
+    welcomeStart: 'Începe',
+    welcomeSkip: 'Sari peste',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -483,6 +565,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'Instal Aplikasi',
     installDismiss: 'Nanti saja',
     iosInstallHint: 'Ketuk Bagikan → Tambah ke Layar Utama',
+    welcomeStep1Title: 'Ultrasonik melawan anjing',
+    welcomeStep1Body: 'Memancarkan gelombang suara 20 kHz yang terdengar jelas oleh anjing — tetapi tidak terdengar oleh manusia. Sepenuhnya aman.',
+    welcomeStep2Title: 'Cara menggunakan aplikasi',
+    welcomeStep2Body: 'Arahkan ponsel ke arah anjing dan tekan tombol besar. Semakin dekat, semakin kuat efeknya. Jangkauan: 5–10 meter.',
+    welcomeStep3Title: 'Gratis dan Premium',
+    welcomeStep3Body: 'Gratis: tekan manual atau tonton iklan singkat untuk deteksi otomatis. Premium: deteksi otomatis selalu aktif, tanpa iklan.',
+    welcomeNext: 'Lanjut',
+    welcomeStart: 'Mulai',
+    welcomeSkip: 'Lewati',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -529,6 +620,15 @@ export const translations: Record<Lang, Translations> = {
     installButton: 'تثبيت التطبيق',
     installDismiss: 'ليس الآن',
     iosInstallHint: 'اضغط مشاركة ← أضف إلى الشاشة الرئيسية',
+    welcomeStep1Title: 'الموجات فوق الصوتية ضد الكلاب',
+    welcomeStep1Body: 'يبث موجات صوتية بتردد 20 كيلوهرتز تسمعها الكلاب بوضوح — لكنها غير مسموعة تماماً للبشر. آمن تماماً.',
+    welcomeStep2Title: 'كيفية استخدام التطبيق',
+    welcomeStep2Body: 'وجّه الهاتف نحو الكلب واضغط الزر الكبير. كلما اقتربت، زاد التأثير. النطاق: 5–10 أمتار.',
+    welcomeStep3Title: 'مجاني ومميز',
+    welcomeStep3Body: 'مجاني: اضغط يدوياً أو شاهد إعلاناً قصيراً للكشف التلقائي. المميز: كشف تلقائي دائم، بدون إعلانات.',
+    welcomeNext: 'التالي',
+    welcomeStart: 'ابدأ الآن',
+    welcomeSkip: 'تخطي',
   },
 };
 
