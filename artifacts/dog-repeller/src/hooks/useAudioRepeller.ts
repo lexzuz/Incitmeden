@@ -129,6 +129,35 @@ export function useAudioRepeller() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
+  // AudioContext watchdog — every 10 s, check two independent failure modes:
+  //   1. Context suspended (Android screen-dim / battery saver) → resume it
+  //   2. Oscillator node gone while context is running → recreate the graph
+  // Either condition triggers a full startSound so tone generation resumes.
+  useEffect(() => {
+    if (!isActive) return;
+
+    const interval = setInterval(async () => {
+      const ctx = audioContextRef.current;
+      if (!ctx) return;
+
+      // Step 1 — resume a suspended context
+      if (ctx.state === 'suspended') {
+        try { await ctx.resume(); } catch {}
+      }
+
+      // Step 2 — check oscillator liveness regardless of context state.
+      // If the ref is gone the graph was killed; rebuild it.
+      if (!oscillatorRef.current) {
+        startSound(frequency, volume, mode);
+      }
+    }, 10_000);
+
+    return () => clearInterval(interval);
+    // frequency/volume/mode captured intentionally so watchdog uses current
+    // settings if it needs to recreate the audio graph.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isActive, frequency, volume, mode]);
+
   // Cleanup
   useEffect(() => {
     return () => {

@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { useAudioRepeller, SoundMode } from '../hooks/useAudioRepeller';
 import { useBarkDetector } from '../hooks/useBarkDetector';
 import { useLanguage } from '../hooks/useLanguage';
+import { useWakeLock } from '../hooks/useWakeLock';
 import { LANG_META, type Lang } from '../i18n/translations';
 import AudioMeter from '../components/AudioMeter';
 import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle } from 'lucide-react';
@@ -32,6 +33,10 @@ export default function Home() {
     useBarkDetector({ onBarkDetected: handleBarkDetected, onSilence: handleSilence });
 
   const isAutoOn = detectorState === 'listening' || detectorState === 'detected' || detectorState === 'requesting';
+
+  // Hold a screen wake lock while the repeller is active OR auto-detect is
+  // listening — prevents Android from dimming/suspending the audio process.
+  useWakeLock(isActive || isAutoOn);
 
   const handleAutoToggle = useCallback(() => {
     if (isAutoOn) {
