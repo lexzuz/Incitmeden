@@ -24,11 +24,26 @@ export function readIsWithinAdGrace(): boolean {
   } catch { return false; }
 }
 
+function computeAdGraceHours(): number {
+  try {
+    const raw = localStorage.getItem(AD_GRACE_KEY);
+    if (!raw) return 0;
+    const ms = AD_GRACE_MS - (Date.now() - Number(raw));
+    return ms > 0 ? Math.ceil(ms / (60 * 60 * 1000)) : 0;
+  } catch { return 0; }
+}
+
 // ---------------------------------------------------------------------------
 // Hook
 // ---------------------------------------------------------------------------
 export function usePremium() {
   const [isPremium, setIsPremium] = useState<boolean>(readIsPremium);
+
+  const [adGraceHoursLeft, setAdGraceHoursLeft] = useState<number>(computeAdGraceHours);
+
+  const refreshAdGrace = useCallback(() => {
+    setAdGraceHoursLeft(computeAdGraceHours());
+  }, []);
 
   const [daysRemaining, setDaysRemaining] = useState<number>(() => {
     try {
@@ -57,5 +72,5 @@ export function usePremium() {
     }
   }, [activatePremium]);
 
-  return { isPremium, daysRemaining, activatePremium };
+  return { isPremium, daysRemaining, activatePremium, adGraceHoursLeft, refreshAdGrace };
 }

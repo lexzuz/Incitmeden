@@ -25,7 +25,8 @@ export default function Home() {
   const { lang, setLang, t, isRTL } = useLanguage();
   const [showLangPicker, setShowLangPicker] = useState(false);
 
-  const { isPremium, daysRemaining } = usePremium();
+  const { isPremium, daysRemaining, adGraceHoursLeft, refreshAdGrace } = usePremium();
+  const [hasUsedRepeller, setHasUsedRepeller] = useState(false);
 
   const {
     isActive, frequency, volume, mode,
@@ -101,9 +102,10 @@ export default function Home() {
   const handleAdComplete = useCallback(() => {
     setShowAdModal(false);
     try { localStorage.setItem(AD_GRACE_KEY, String(Date.now())); } catch {}
+    refreshAdGrace();
     primeAudioContext();
     startListening();
-  }, [primeAudioContext, startListening]);
+  }, [primeAudioContext, startListening, refreshAdGrace]);
 
   // "Tap to activate mic" banner (restored from last session)
   const handleActivateMic = useCallback(() => {
@@ -119,7 +121,10 @@ export default function Home() {
   }, [saveAutoDetectPref]);
 
   // Big button: only toggles sound, bark detector keeps listening
-  const handleMainButton = useCallback(() => { toggleSound(); }, [toggleSound]);
+  const handleMainButton = useCallback(() => {
+    toggleSound();
+    setHasUsedRepeller(true);
+  }, [toggleSound]);
 
   const autoStatusText = () => {
     if (pendingAutoActivation && !isAutoOn) return t.activateMicButton;
@@ -291,10 +296,30 @@ export default function Home() {
             </div>
           )}
 
+          {/* Ad grace countdown for free users */}
+          {!isPremium && adGraceHoursLeft > 0 && detectorState !== 'denied' && (
+            <div className="mt-2 flex items-center gap-1.5 text-[11px] text-primary/60 font-medium">
+              <span>⏱</span>
+              <span>{t.adGraceRemaining} {adGraceHoursLeft}h</span>
+            </div>
+          )}
+
+          {/* Mic denied — step-by-step help */}
           {detectorState === 'denied' && (
-            <div className="mt-3 flex items-center gap-2 text-red-400 text-xs font-medium">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>{t.permissionDenied}</span>
+            <div className="mt-3 rounded-xl bg-red-500/10 border border-red-500/20 p-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                <span className="text-xs font-bold text-red-400">{t.micDeniedTitle}</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
+                {/iphone|ipad|ipod/i.test(navigator.userAgent) ? t.micDeniedIOS : t.micDeniedAndroid}
+              </p>
+              <button
+                onClick={startListening}
+                className="w-full py-2 rounded-lg bg-card border border-border text-xs font-bold text-muted-foreground active:scale-95 transition-transform"
+              >
+                {t.micDeniedRetry}
+              </button>
             </div>
           )}
         </div>
@@ -434,7 +459,7 @@ export default function Home() {
           </div>
         )}
 
-        {/* Install prompt */}
+        {/* Install prompt — only after user has actively used the repeller */}
         <InstallPrompt
           strings={{
             installPromptTitle: t.installPromptTitle,
@@ -444,6 +469,7 @@ export default function Home() {
             iosInstallHint:     t.iosInstallHint,
           }}
           isRTL={isRTL}
+          hasUsedRepeller={hasUsedRepeller}
         />
 
         {/* Footer */}

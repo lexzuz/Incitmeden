@@ -12,6 +12,7 @@ interface InstallPromptStrings {
 interface InstallPromptProps {
   strings: InstallPromptStrings;
   isRTL?: boolean;
+  hasUsedRepeller?: boolean;
 }
 
 // Detect iOS (iPhone/iPad) — these can't use beforeinstallprompt
@@ -33,7 +34,7 @@ function isStandalone(): boolean {
 // Key to remember when the user dismissed the prompt
 const DISMISSED_KEY = 'hundstopp_install_dismissed';
 
-export default function InstallPrompt({ strings, isRTL }: InstallPromptProps) {
+export default function InstallPrompt({ strings, isRTL, hasUsedRepeller }: InstallPromptProps) {
   // The captured beforeinstallprompt event (Android/Chrome)
   const [deferredPrompt, setDeferredPrompt] = useState<Event & {
     prompt: () => Promise<void>;
@@ -93,7 +94,7 @@ export default function InstallPrompt({ strings, isRTL }: InstallPromptProps) {
   };
 
   // Nothing to show
-  if (installed || dismissed) return null;
+  if (installed || dismissed || !hasUsedRepeller) return null;
   if (!deferredPrompt && !showIOSHint) return null;
 
   return (
