@@ -111,13 +111,16 @@ export default function Home() {
 
   const [showAdModal, setShowAdModal] = useState(false);
 
-  const [micDeniedDismissed, setMicDeniedDismissed] = useState<boolean>(
-    () => readDismissed(MIC_DENIED_DISMISSED_KEY)
-  );
+  // Mic-denied dismissal is permanent — no 30-day reset.
+  // The user consciously chose not to use auto-detect; we respect that.
+  // The banner reappears naturally if mic access is granted (detectorState changes).
+  const [micDeniedDismissed, setMicDeniedDismissed] = useState<boolean>(() => {
+    try { return localStorage.getItem(MIC_DENIED_DISMISSED_KEY) === 'true'; } catch { return false; }
+  });
 
   const handleDismissMicDenied = useCallback(() => {
     setMicDeniedDismissed(true);
-    writeDismissed(MIC_DENIED_DISMISSED_KEY);
+    try { localStorage.setItem(MIC_DENIED_DISMISSED_KEY, 'true'); } catch {}
   }, []);
 
   useWakeLock(isActive || isAutoOn);
