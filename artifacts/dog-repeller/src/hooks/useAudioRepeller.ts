@@ -150,7 +150,7 @@ export function useAudioRepeller() {
       if (!oscillatorRef.current) {
         startSound(frequency, volume, mode);
       }
-    }, 10_000);
+    }, 5_000);
 
     return () => clearInterval(interval);
     // frequency/volume/mode captured intentionally so watchdog uses current
