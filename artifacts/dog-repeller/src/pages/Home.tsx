@@ -202,8 +202,8 @@ export default function Home() {
           <div className="relative flex items-center justify-center">
             {isActive && (
               <>
-                <div className="sonar-ring sonar-ring-1" />
-                <div className="sonar-ring sonar-ring-2" />
+                <div className={`sonar-ring ${mode === 'pulse' ? 'sonar-ring-pulse-1' : 'sonar-ring-1'}`} />
+                <div className={`sonar-ring ${mode === 'pulse' ? 'sonar-ring-pulse-2' : 'sonar-ring-2'}`} />
               </>
             )}
             <button
@@ -211,7 +211,7 @@ export default function Home() {
               className={`relative z-10 w-64 h-64 rounded-full flex items-center justify-center
                 transition-all duration-300 ease-in-out focus:outline-none
                 ${isActive
-                  ? 'bg-primary text-primary-foreground animate-btn-pulse shadow-[0_0_50px_rgba(255,183,3,0.3)]'
+                  ? `bg-primary text-primary-foreground ${mode === 'pulse' ? 'animate-btn-pulse-fast' : 'animate-btn-pulse'} shadow-[0_0_50px_rgba(255,183,3,0.3)]`
                   : 'bg-card text-foreground hover:bg-card/90 shadow-2xl border border-border'}`}
               aria-label={isActive ? t.ariaStop : t.ariaStart}
             >

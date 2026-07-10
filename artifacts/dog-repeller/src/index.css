@@ -118,6 +118,18 @@
   }
 }
 
+/* 2 Hz pulse animation (500ms cycle) */
+@keyframes sonar-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
 @keyframes btn-pulse {
   0% {
     transform: scale(1);
@@ -126,6 +138,22 @@
   50% {
     transform: scale(1.08);
     box-shadow: 0 0 0 30px rgba(255, 183, 3, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 183, 3, 0);
+  }
+}
+
+/* 2 Hz button pulse (500ms) */
+@keyframes btn-pulse-fast {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 183, 3, 0.6);
+  }
+  40% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 20px rgba(255, 183, 3, 0);
   }
   100% {
     transform: scale(1);
@@ -146,6 +174,10 @@
   animation: slide-up 0.28s cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
+.animate-btn-pulse-fast {
+  animation: btn-pulse-fast 0.5s infinite ease-out;
+}
+
 .sonar-ring {
   position: absolute;
   inset: 0;
@@ -161,6 +193,15 @@
 .sonar-ring-2 {
   animation: sonar 1.5s infinite ease-out;
   animation-delay: 0.75s;
+}
+
+/* Pulse mode: 2 Hz sonar rings (500ms period, two rings offset by 250ms) */
+.sonar-ring-pulse-1 {
+  animation: sonar-pulse 0.5s infinite ease-out;
+}
+.sonar-ring-pulse-2 {
+  animation: sonar-pulse 0.5s infinite ease-out;
+  animation-delay: 0.25s;
 }
 
 /* Custom Range Slider */
