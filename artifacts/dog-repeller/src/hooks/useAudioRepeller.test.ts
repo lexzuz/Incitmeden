@@ -1,10 +1,18 @@
 /**
- * Watchdog tests for useAudioRepeller
+ * Watchdog and iOS-visibility tests for useAudioRepeller
  *
- * These tests verify that the 5-second watchdog interval silently recovers
- * from two real-device failure modes:
- *   1. AudioContext suspended (Android screen-dim / battery-saver)
- *   2. Oscillator node gone while context is running (graph torn down mid-session)
+ * These tests verify that the hook silently recovers from real-device failure
+ * modes on iOS and Android:
+ *
+ * Watchdog (every 5 s):
+ *   1. AudioContext suspended (Android screen-dim / battery-saver) → resume()
+ *   2. Oscillator node gone while context is running → rebuild graph
+ *
+ * iOS visibilitychange handler (fires immediately on tab-return):
+ *   3. AudioContext suspended after tab hidden → resume() as soon as tab is visible
+ *   4. Oscillator gone after tab hidden → graph rebuilt as soon as tab is visible
+ *   5. Event fires while tab is still hidden → no action taken
+ *   6. Watchdog catches suspended context even if visibilitychange was missed
  */
 
 import { renderHook, act } from '@testing-library/react';
@@ -202,5 +210,173 @@ describe('useAudioRepeller watchdog', () => {
 
     expect(mockCtx.resume).not.toHaveBeenCalled();
     expect(mockCtx.createOscillator).not.toHaveBeenCalled();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// iOS visibility tests
+// ---------------------------------------------------------------------------
+
+/**
+ * Helper — stub document.visibilityState and fire a visibilitychange event.
+ * Returns a cleanup function that restores the original descriptor.
+ */
+function setVisibility(state: 'visible' | 'hidden') {
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => state,
+  });
+  document.dispatchEvent(new Event('visibilitychange'));
+}
+
+describe('useAudioRepeller iOS visibility (visibilitychange)', () => {
+  let mockCtx: ReturnType<typeof makeMockAudioContext>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mockCtx = makeMockAudioContext('running');
+    vi.stubGlobal('AudioContext', vi.fn(function () { return mockCtx; }));
+    vi.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+    vi.spyOn(Storage.prototype, 'setItem').mockReturnValue(undefined);
+
+    // Start each test with the tab visible
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'visible',
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    // Restore default visibilityState
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'visible',
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Scenario 3: suspended AudioContext after tab hidden → resume on return
+  // -------------------------------------------------------------------------
+  it('calls resume() immediately when the tab returns to visible with a suspended AudioContext', async () => {
+    // Start with a running context so startSound succeeds normally
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    // Simulate iOS suspending the AudioContext while the tab is hidden
+    (mockCtx as any)._state = 'suspended';
+    Object.defineProperty(mockCtx, 'state', {
+      configurable: true,
+      get() { return (this as any)._state ?? 'running'; },
+    });
+
+    mockCtx.resume.mockClear();
+
+    // Tab hidden — the handler should be a no-op at this point
+    await act(async () => {
+      setVisibility('hidden');
+    });
+
+    expect(mockCtx.resume).not.toHaveBeenCalled();
+
+    // Simulate several minutes hidden (past multiple watchdog ticks)
+    await act(async () => {
+      vi.advanceTimersByTime(5 * 60 * 1_000); // 5 minutes
+    });
+
+    // The watchdog will have fired but let's also fire the visibility return
+    mockCtx.resume.mockClear();
+
+    // Tab becomes visible again → visibilitychange handler should resume()
+    await act(async () => {
+      setVisibility('visible');
+    });
+
+    expect(mockCtx.resume).toHaveBeenCalledTimes(1);
+  });
+
+  // -------------------------------------------------------------------------
+  // Scenario 4: oscillator nulled after tab hidden → graph rebuilt on return
+  // -------------------------------------------------------------------------
+  it('rebuilds the audio graph immediately when the tab returns to visible with no oscillator', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    const createOscCallsAfterStart = mockCtx.createOscillator.mock.calls.length;
+
+    // Simulate iOS killing the audio graph while the tab was hidden
+    setVisibility('hidden');
+    act(() => {
+      result.current.oscillatorRef.current = null;
+    });
+
+    // Tab returns — handler fires synchronously; no timer advance needed
+    await act(async () => {
+      setVisibility('visible');
+    });
+
+    // A new oscillator must have been created (graph rebuilt)
+    expect(mockCtx.createOscillator.mock.calls.length).toBeGreaterThan(createOscCallsAfterStart);
+  });
+
+  // -------------------------------------------------------------------------
+  // Scenario 5: visibilitychange fires while still hidden → no action
+  // -------------------------------------------------------------------------
+  it('does not resume or rebuild the graph when visibilityState remains hidden', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    const createOscCallsBefore = mockCtx.createOscillator.mock.calls.length;
+    mockCtx.resume.mockClear();
+
+    // Fire visibilitychange while state is still hidden (e.g. duplicate event)
+    await act(async () => {
+      // Keep state hidden and dispatch the event
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'hidden',
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    expect(mockCtx.resume).not.toHaveBeenCalled();
+    expect(mockCtx.createOscillator.mock.calls.length).toBe(createOscCallsBefore);
+  });
+
+  // -------------------------------------------------------------------------
+  // Scenario 6: watchdog recovers suspended context even if visibility event
+  //             was never fired (belt-and-suspenders for missed events)
+  // -------------------------------------------------------------------------
+  it('watchdog resumes a suspended context within 10 s even without a visibilitychange event', async () => {
+    // Build a context whose state starts as suspended
+    mockCtx = makeMockAudioContext('suspended');
+    vi.stubGlobal('AudioContext', vi.fn(function () { return mockCtx; }));
+
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    // Inline resume() inside startSound already fired — clear it
+    mockCtx.resume.mockClear();
+
+    // No visibilitychange event fired; advance past one watchdog tick
+    await act(async () => {
+      vi.advanceTimersByTime(5_100);
+    });
+
+    expect(mockCtx.resume).toHaveBeenCalledTimes(1);
   });
 });
