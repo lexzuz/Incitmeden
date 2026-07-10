@@ -74,5 +74,8 @@
     "vite-plugin-pwa": "^0.21.2",
     "wouter": "^3.3.5",
     "zod": "catalog:"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.8"
   }
 }
