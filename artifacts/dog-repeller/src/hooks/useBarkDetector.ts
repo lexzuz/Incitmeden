@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
 
-export type DetectorState = 'idle' | 'requesting' | 'listening' | 'detected' | 'denied';
+export type DetectorState = 'idle' | 'requesting' | 'listening' | 'detected' | 'denied' | 'reconnecting';
 
 interface Options {
   onBarkDetected: () => void;
@@ -117,6 +117,7 @@ export function useBarkDetector({
   const reacquireMic = useCallback(async () => {
     if (reacquiringRef.current) return;
     reacquiringRef.current = true;
+    setState('reconnecting');
 
     // Drop old listeners and stream, keep AudioContext + analyser alive.
     detachTrackListeners();

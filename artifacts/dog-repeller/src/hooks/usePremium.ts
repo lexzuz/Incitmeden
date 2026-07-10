@@ -33,12 +33,12 @@ export function readAdGraceExpired(): boolean {
   } catch { return false; }
 }
 
-function computeAdGraceMinutes(): number {
+function computeAdGraceSeconds(): number {
   try {
     const raw = localStorage.getItem(AD_GRACE_KEY);
     if (!raw) return 0;
     const ms = AD_GRACE_MS - (Date.now() - Number(raw));
-    return ms > 0 ? Math.ceil(ms / (60 * 1000)) : 0;
+    return ms > 0 ? Math.ceil(ms / 1000) : 0;
   } catch { return 0; }
 }
 
@@ -48,16 +48,17 @@ function computeAdGraceMinutes(): number {
 export function usePremium() {
   const [isPremium, setIsPremium] = useState<boolean>(readIsPremium);
 
-  const [adGraceMinutesLeft, setAdGraceMinutesLeft] = useState<number>(computeAdGraceMinutes);
+  const [adGraceSecondsLeft, setAdGraceSecondsLeft] = useState<number>(computeAdGraceSeconds);
 
   const refreshAdGrace = useCallback(() => {
-    setAdGraceMinutesLeft(computeAdGraceMinutes());
+    setAdGraceSecondsLeft(computeAdGraceSeconds());
   }, []);
 
-  // Keep the countdown live: tick every minute and on tab-restore
+  // Keep the countdown live: tick every second and on tab-restore.
+  // Per-second updates give real-time MM:SS display without noticeable cost.
   useEffect(() => {
-    const tick = () => setAdGraceMinutesLeft(computeAdGraceMinutes());
-    const id = setInterval(tick, 60_000);
+    const tick = () => setAdGraceSecondsLeft(computeAdGraceSeconds());
+    const id = setInterval(tick, 1_000);
     const onVisible = () => { if (document.visibilityState === 'visible') tick(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
@@ -101,5 +102,5 @@ export function usePremium() {
     }
   }, [activatePremium]);
 
-  return { isPremium, daysRemaining, activatePremium, adGraceMinutesLeft, refreshAdGrace };
+  return { isPremium, daysRemaining, activatePremium, adGraceSecondsLeft, refreshAdGrace };
 }

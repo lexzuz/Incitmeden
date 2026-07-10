@@ -5,6 +5,7 @@ import { useLanguage } from '../hooks/useLanguage';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { usePremium, readIsPremium, readIsWithinAdGrace, readAdGraceExpired, AD_GRACE_KEY } from '../hooks/usePremium';
 import { LANG_META, type Lang } from '../i18n/translations';
+import { detectBrowser } from '../utils/detectBrowser';
 import AudioMeter from '../components/AudioMeter';
 import AdModal from '../components/AdModal';
 import InstallPrompt from '../components/InstallPrompt';
@@ -24,9 +25,10 @@ const MIC_DENIED_DISMISSED_KEY = 'repeller_mic_denied_dismissed';
 const AD_GRACE_EXPIRED_DISMISSED_KEY = 'repeller_ad_grace_expired_dismissed';
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
 /** Read a dismissal key that stores a Unix-ms timestamp. Returns false if missing or expired. */
-function readDismissed(key: string): boolean {
+function readDismissed(key: string, expiryMs: number = THIRTY_DAYS_MS): boolean {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return false;
@@ -54,7 +56,7 @@ export default function Home() {
   const [showLangPicker, setShowLangPicker] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => !hasSeenWelcome());
 
-  const { isPremium, daysRemaining, adGraceMinutesLeft, refreshAdGrace } = usePremium();
+  const { isPremium, daysRemaining, adGraceSecondsLeft, refreshAdGrace } = usePremium();
   const [hasUsedRepeller, setHasUsedRepeller] = useState(false);
   const langPickerRef = useRef<HTMLDivElement>(null);
 
@@ -118,8 +120,10 @@ export default function Home() {
     () => !readIsPremium() && readAdGraceExpired()
   );
 
+  // "Not now" on the expired-grace notice resets after 24 h — same window as
+  // the grace itself — so the user always sees it the next day if still free.
   const [adGraceExpiredDismissed, setAdGraceExpiredDismissed] = useState<boolean>(
-    () => readDismissed(AD_GRACE_EXPIRED_DISMISSED_KEY)
+    () => readDismissed(AD_GRACE_EXPIRED_DISMISSED_KEY, TWENTY_FOUR_HOURS_MS)
   );
 
   const handleDismissAdGraceExpired = useCallback(() => {
@@ -140,6 +144,20 @@ export default function Home() {
     setMicDeniedDismissed(true);
     try { localStorage.setItem(MIC_DENIED_DISMISSED_KEY, 'true'); } catch {}
   }, []);
+
+  const handleUndismissMicDenied = useCallback(() => {
+    setMicDeniedDismissed(false);
+    try { localStorage.removeItem(MIC_DENIED_DISMISSED_KEY); } catch {}
+  }, []);
+
+  // Auto-clear the mic-denied dismissal whenever the user actually grants access —
+  // so the tip reappears if they later deny again.
+  useEffect(() => {
+    if (detectorState === 'listening' || detectorState === 'detected') {
+      setMicDeniedDismissed(false);
+      try { localStorage.removeItem(MIC_DENIED_DISMISSED_KEY); } catch {}
+    }
+  }, [detectorState]);
 
   useWakeLock(isActive || isAutoOn);
 
@@ -217,11 +235,12 @@ export default function Home() {
   const autoStatusText = () => {
     if (pendingAutoActivation && !isAutoOn) return t.activateMicButton;
     switch (detectorState) {
-      case 'requesting': return t.requesting;
-      case 'listening':  return t.listening;
-      case 'detected':   return t.barkDetected;
-      case 'denied':     return t.permissionDenied;
-      default:           return t.autoModeHint;
+      case 'requesting':   return t.requesting;
+      case 'reconnecting': return t.micReconnecting;
+      case 'listening':    return t.listening;
+      case 'detected':     return t.barkDetected;
+      case 'denied':       return t.permissionDenied;
+      default:             return t.autoModeHint;
     }
   };
 
@@ -345,6 +364,7 @@ export default function Home() {
               <span className={`text-xs font-medium transition-colors duration-200
                 ${detectorState === 'detected' ? 'text-primary' :
                   detectorState === 'denied' ? 'text-red-400' :
+                  detectorState === 'reconnecting' ? 'text-amber-400' :
                   isAutoOn ? 'text-primary/70' :
                   pendingAutoActivation ? 'text-primary/50' : 'text-muted-foreground'}`}>
                 {autoStatusText()}
@@ -384,15 +404,15 @@ export default function Home() {
             </div>
           )}
 
-          {/* Ad grace countdown for free users */}
-          {!isPremium && adGraceMinutesLeft > 0 && detectorState !== 'denied' && (
-            <div className="mt-2 flex items-center gap-1.5 text-[11px] text-primary/60 font-medium">
+          {/* Ad grace countdown — live MM:SS display */}
+          {!isPremium && adGraceSecondsLeft > 0 && detectorState !== 'denied' && (
+            <div className="mt-2 flex items-center gap-1.5 text-[11px] text-primary/60 font-medium tabular-nums">
               <span>⏱</span>
               <span>
                 {t.adGraceRemaining}{' '}
-                {adGraceMinutesLeft >= 60
-                  ? `${Math.floor(adGraceMinutesLeft / 60)}h`
-                  : `${adGraceMinutesLeft} ${t.adGraceMinUnit}`}
+                {adGraceSecondsLeft >= 3600
+                  ? `${Math.floor(adGraceSecondsLeft / 3600)}h ${Math.floor((adGraceSecondsLeft % 3600) / 60)}m`
+                  : `${Math.floor(adGraceSecondsLeft / 60)}:${String(adGraceSecondsLeft % 60).padStart(2, '0')}`}
               </span>
             </div>
           )}
@@ -441,15 +461,16 @@ export default function Home() {
               </div>
               <p className="text-[11px] text-muted-foreground/80 leading-relaxed">
                 {(() => {
-                  const ua = navigator.userAgent;
-                  if (/iphone|ipad|ipod/i.test(ua)) return t.micDeniedIOS;
-                  if (/android/i.test(ua)) {
-                    if (/samsungbrowser/i.test(ua)) return t.micDeniedAndroidSamsung;
-                    if (/firefox/i.test(ua))        return t.micDeniedAndroidFirefox;
-                    return t.micDeniedAndroid; // Chrome, Edge, WebView
+                  switch (detectBrowser()) {
+                    case 'ios':             return t.micDeniedIOS;
+                    case 'android-samsung': return t.micDeniedAndroidSamsung;
+                    case 'android-firefox': return t.micDeniedAndroidFirefox;
+                    case 'android-opera':   return t.micDeniedAndroidOpera;
+                    case 'android-uc':      return t.micDeniedAndroidUC;
+                    case 'android':         return t.micDeniedAndroid;
+                    case 'desktop-firefox': return t.micDeniedDesktopFirefox;
+                    default:                return t.micDeniedDesktop;
                   }
-                  if (/firefox/i.test(ua)) return t.micDeniedDesktopFirefox;
-                  return t.micDeniedDesktop; // Chrome, Edge, Safari, etc.
                 })()}
               </p>
               <button
@@ -459,6 +480,16 @@ export default function Home() {
                 {t.micDeniedRetry}
               </button>
             </div>
+          )}
+
+          {/* Mic denied — offer to restore the tip after the user dismissed it */}
+          {detectorState === 'denied' && micDeniedDismissed && (
+            <button
+              onClick={handleUndismissMicDenied}
+              className="mt-2 text-[11px] text-muted-foreground/40 hover:text-muted-foreground/70 underline underline-offset-2 transition-colors"
+            >
+              {t.micDeniedShowAgain}
+            </button>
           )}
         </div>
 

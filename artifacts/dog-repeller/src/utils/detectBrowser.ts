@@ -1,0 +1,30 @@
+/**
+ * Detect the user's browser/OS combination from the User-Agent string.
+ * Returns a stable profile string used to pick browser-specific instructions
+ * (e.g. microphone permission steps).
+ *
+ * Ordered from most-specific to least-specific so the first match wins.
+ */
+export type BrowserProfile =
+  | 'ios'
+  | 'android-samsung'
+  | 'android-firefox'
+  | 'android-opera'
+  | 'android-uc'
+  | 'android'
+  | 'desktop-firefox'
+  | 'desktop';
+
+export function detectBrowser(): BrowserProfile {
+  const ua = navigator.userAgent;
+  if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
+  if (/android/i.test(ua)) {
+    if (/samsungbrowser/i.test(ua))           return 'android-samsung';
+    if (/firefox/i.test(ua))                  return 'android-firefox';
+    if (/OPiOS|Opera Mini|OPR\//i.test(ua))   return 'android-opera';
+    if (/UCBrowser|UCWEB/i.test(ua))          return 'android-uc';
+    return 'android';
+  }
+  if (/firefox/i.test(ua)) return 'desktop-firefox';
+  return 'desktop';
+}

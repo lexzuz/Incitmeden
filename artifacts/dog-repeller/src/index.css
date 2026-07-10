@@ -123,6 +123,11 @@
   }
 }
 
+/* ── Pulse-mode timing token ─────────────────────────────────────────────────
+   Change --pulse-period here and every pulse-mode animation (sonar rings +
+   button glow) stays in sync automatically. Currently 500 ms = 2 Hz.      */
+:root { --pulse-period: 0.5s; }
+
 /* 2 Hz pulse animation (500ms cycle) */
 @keyframes sonar-pulse {
   0% {
@@ -180,7 +185,7 @@
 }
 
 .animate-btn-pulse-fast {
-  animation: btn-pulse-fast 0.5s infinite ease-out;
+  animation: btn-pulse-fast var(--pulse-period) infinite ease-out;
 }
 
 .sonar-ring {
@@ -200,13 +205,13 @@
   animation-delay: 0.75s;
 }
 
-/* Pulse mode: 2 Hz sonar rings (500ms period, two rings offset by 250ms) */
+/* Pulse mode: sonar rings driven by the same --pulse-period token */
 .sonar-ring-pulse-1 {
-  animation: sonar-pulse 0.5s infinite ease-out;
+  animation: sonar-pulse var(--pulse-period) infinite ease-out;
 }
 .sonar-ring-pulse-2 {
-  animation: sonar-pulse 0.5s infinite ease-out;
-  animation-delay: 0.25s;
+  animation: sonar-pulse var(--pulse-period) infinite ease-out;
+  animation-delay: calc(var(--pulse-period) / 2);
 }
 
 /* Custom Range Slider */

@@ -5,7 +5,7 @@ import { useSwCached } from '@/hooks/useSwCached';
 /**
  * Renders one of three banners based on connectivity + cache state:
  *
- * 1. Online, uncached  → blue "saving for offline use…"
+ * 1. Online, uncached  → blue "saving for offline use…" + "Save now" button
  *    Disappears once the SW activates (usually within seconds of first load).
  *    Hidden entirely when SW is unsupported — no false promises.
  *
@@ -13,6 +13,14 @@ import { useSwCached } from '@/hooks/useSwCached';
  *
  * 3. Offline + uncached/unsupported → orange "not cached — connect once to enable offline use"
  */
+
+async function triggerSwCache() {
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) await reg.update();
+  } catch {}
+}
+
 export function OfflineIndicator() {
   const isOnline = useOnlineStatus();
   const cacheState = useSwCached();
@@ -26,8 +34,15 @@ export function OfflineIndicator() {
           aria-live="polite"
           className="fixed top-0 inset-x-0 z-50 flex items-center justify-center gap-2 bg-blue-600/90 text-white text-xs font-semibold py-1.5 px-4 backdrop-blur-sm"
         >
-          <AlertTriangle size={13} strokeWidth={2.5} />
-          <span>Stay online a moment — saving app for offline use…</span>
+          <AlertTriangle size={13} strokeWidth={2.5} className="shrink-0" />
+          <span className="flex-1">Stay online a moment — saving app for offline use…</span>
+          <button
+            onClick={triggerSwCache}
+            className="shrink-0 ml-2 underline underline-offset-2 opacity-80 hover:opacity-100 transition-opacity active:scale-95"
+            aria-label="Save app for offline use now"
+          >
+            Save now
+          </button>
         </div>
       );
     }
