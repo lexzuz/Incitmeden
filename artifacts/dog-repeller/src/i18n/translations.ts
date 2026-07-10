@@ -47,6 +47,7 @@ export interface Translations {
   adWatchSubtitle: string;
   adSkip: string;
   adSkipIn: string; // "Skip in" (followed by "Ns")
+  earphoneWarning: string;
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -79,6 +80,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'Se en kort annonse',
     adWatchSubtitle: 'for å bruke Auto-detect i dag',
     adSkip: 'Hopp over', adSkipIn: 'Hopp over om',
+    earphoneWarning: 'Ta ut øreproppene — lyden sendes kun gjennom høyttaleren.',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -109,6 +111,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'Watch a short ad',
     adWatchSubtitle: 'to use Auto-detect today',
     adSkip: 'Skip', adSkipIn: 'Skip in',
+    earphoneWarning: 'Remove earphones — sound plays through the speaker only.',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -139,6 +142,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'एक छोटा विज्ञापन देखें',
     adWatchSubtitle: 'आज Auto-detect उपयोग करने के लिए',
     adSkip: 'छोड़ें', adSkipIn: 'में छोड़ें',
+    earphoneWarning: 'ईयरफोन निकालें — आवाज़ केवल स्पीकर से निकलती है।',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -169,6 +173,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'ایک چھوٹا اشتہار دیکھیں',
     adWatchSubtitle: 'آج Auto-detect استعمال کرنے کے لیے',
     adSkip: 'چھوڑیں', adSkipIn: 'میں چھوڑیں',
+    earphoneWarning: 'ایئر فون نکالیں — آواز صرف اسپیکر سے آتی ہے۔',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -199,6 +204,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'یک آگهی کوتاه ببینید',
     adWatchSubtitle: 'برای استفاده از تشخیص خودکار امروز',
     adSkip: 'رد کردن', adSkipIn: 'رد در',
+    earphoneWarning: 'هندزفری را بکشید — صدا فقط از بلندگو پخش می‌شود.',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -229,6 +235,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'Kısa bir reklam izleyin',
     adWatchSubtitle: 'bugün Otomatik algılamayı kullanmak için',
     adSkip: 'Atla', adSkipIn: 'Saniye sonra atla:',
+    earphoneWarning: 'Kulaklıkları çıkarın — ses yalnızca hoparlörden çıkar.',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -259,6 +266,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'Гледайте кратка реклама',
     adWatchSubtitle: 'за да използвате Авто-засичане днес',
     adSkip: 'Пропусни', adSkipIn: 'Пропусни след',
+    earphoneWarning: 'Извадете слушалките — звукът излиза само от високоговорителя.',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -289,6 +297,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'Urmărește un anunț scurt',
     adWatchSubtitle: 'pentru a folosi Detectarea auto azi',
     adSkip: 'Sari', adSkipIn: 'Sari în',
+    earphoneWarning: 'Scoateți căștile — sunetul iese doar prin difuzor.',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -319,6 +328,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'Tonton iklan singkat',
     adWatchSubtitle: 'untuk menggunakan Deteksi otomatis hari ini',
     adSkip: 'Lewati', adSkipIn: 'Lewati dalam',
+    earphoneWarning: 'Lepas earphone — suara hanya keluar dari speaker.',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -349,6 +359,7 @@ export const translations: Record<Lang, Translations> = {
     adWatchTitle: 'شاهد إعلاناً قصيراً',
     adWatchSubtitle: 'لاستخدام الكشف التلقائي اليوم',
     adSkip: 'تخطي', adSkipIn: 'تخطي في',
+    earphoneWarning: 'أزل سماعات الأذن — الصوت يخرج من مكبر الصوت فقط.',
   },
 };
 

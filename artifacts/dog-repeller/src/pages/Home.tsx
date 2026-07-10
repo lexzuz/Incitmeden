@@ -373,6 +373,12 @@ export default function Home() {
           </div>
         </div>
 
+        {/* Earphone warning */}
+        <div className="w-full flex items-start gap-2 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3.5 py-2.5 mb-3">
+          <span className="text-amber-400 text-base leading-none mt-0.5">🎧</span>
+          <p className="text-[11px] text-amber-300/90 leading-relaxed font-medium">{t.earphoneWarning}</p>
+        </div>
+
         {/* Footer */}
         <div className="mt-2 mb-4 w-full text-center px-2">
           <p className="text-[11px] text-muted-foreground/70 leading-relaxed font-medium">{t.info}</p>
