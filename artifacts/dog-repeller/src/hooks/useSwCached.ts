@@ -29,12 +29,18 @@ export function useSwCached(): SwCacheState {
     // Check for an already-active registration (SW installed but not yet claiming)
     navigator.serviceWorker.getRegistration().then((reg) => {
       if (cancelled) return;
-      if (reg?.active) {
+      if (!reg) {
+        // No SW registered for this scope at all (e.g. dev mode with SW disabled).
+        // Treat as unsupported so the "saving for offline use…" banner never appears.
+        setState('unsupported');
+        return;
+      }
+      if (reg.active) {
         setState('cached');
         return;
       }
       // Watch for the installing/waiting SW to become active
-      const sw = reg?.installing ?? reg?.waiting;
+      const sw = reg.installing ?? reg.waiting;
       if (sw) {
         const onStateChange = () => {
           if (sw.state === 'activated' && !cancelled) setState('cached');

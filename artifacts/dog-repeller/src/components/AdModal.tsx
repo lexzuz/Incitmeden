@@ -26,12 +26,18 @@ export default function AdModal({ onComplete, isRTL = false, strings }: Props) {
   useEffect(() => {
     const id = setInterval(() => {
       setSecondsLeft(s => {
-        if (s <= 1) { clearInterval(id); onComplete(); return 0; }
+        if (s <= 1) { clearInterval(id); return 0; }
         return s - 1;
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [onComplete]);
+  }, []);
+
+  // Trigger completion in its own effect so we never call onComplete()
+  // inside a setState updater (avoids the React "update during render" warning).
+  useEffect(() => {
+    if (secondsLeft === 0) onComplete();
+  }, [secondsLeft, onComplete]);
 
   // canSkip when elapsed seconds >= SKIP_AFTER_SEC, i.e. remaining <= 1
   const canSkip = secondsLeft <= (TOTAL_SECONDS - SKIP_AFTER_SEC);

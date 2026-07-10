@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { useAudioRepeller, SoundMode } from '../hooks/useAudioRepeller';
 import { useBarkDetector } from '../hooks/useBarkDetector';
 import { useLanguage } from '../hooks/useLanguage';
@@ -56,6 +56,24 @@ export default function Home() {
 
   const { isPremium, daysRemaining, adGraceMinutesLeft, refreshAdGrace } = usePremium();
   const [hasUsedRepeller, setHasUsedRepeller] = useState(false);
+  const langPickerRef = useRef<HTMLDivElement>(null);
+
+  // Close language picker on Escape or click-outside
+  useEffect(() => {
+    if (!showLangPicker) return;
+    const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowLangPicker(false); };
+    const handleClick = (e: MouseEvent) => {
+      if (langPickerRef.current && !langPickerRef.current.contains(e.target as Node)) {
+        setShowLangPicker(false);
+      }
+    };
+    document.addEventListener('keydown', handleKey);
+    document.addEventListener('mousedown', handleClick);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener('mousedown', handleClick);
+    };
+  }, [showLangPicker]);
   // Delay install nudge 4 s after first active use so it doesn't pop up instantly
   const [showInstallNudge, setShowInstallNudge] = useState(false);
   useEffect(() => {
@@ -214,8 +232,8 @@ export default function Home() {
     >
       <div className="w-full min-h-[100dvh] max-w-[420px] bg-background flex flex-col items-center px-6 py-10 shadow-[0_0_80px_rgba(0,0,0,0.8)] relative overflow-hidden">
 
-        {/* Language picker */}
-        <div className="absolute top-4 right-4 z-20" style={isRTL ? { right: 'auto', left: '1rem' } : {}}>
+        {/* Language picker — click-outside and Escape close it */}
+        <div ref={langPickerRef} className="absolute top-4 right-4 z-20" style={isRTL ? { right: 'auto', left: '1rem' } : {}}>
           <button
             onClick={() => setShowLangPicker(v => !v)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card border border-border text-xs font-bold text-muted-foreground hover:border-primary/40 transition-all"
