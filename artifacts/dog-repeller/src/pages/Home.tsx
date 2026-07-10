@@ -21,6 +21,7 @@ const STRIPE_PAYMENT_URL = 'https://buy.stripe.com/REPLACE_WITH_YOUR_LINK';
 
 const AUTO_DETECT_KEY = 'repeller_autodetect';
 const MIC_DENIED_DISMISSED_KEY = 'repeller_mic_denied_dismissed';
+const AD_GRACE_EXPIRED_DISMISSED_KEY = 'repeller_ad_grace_expired_dismissed';
 const LANGS = Object.keys(LANG_META) as Lang[];
 
 export default function Home() {
@@ -73,6 +74,15 @@ export default function Home() {
   const [adGraceExpiredHint, setAdGraceExpiredHint] = useState<boolean>(
     () => !readIsPremium() && readAdGraceExpired()
   );
+
+  const [adGraceExpiredDismissed, setAdGraceExpiredDismissed] = useState<boolean>(() => {
+    try { return localStorage.getItem(AD_GRACE_EXPIRED_DISMISSED_KEY) === 'true'; } catch { return false; }
+  });
+
+  const handleDismissAdGraceExpired = useCallback(() => {
+    setAdGraceExpiredDismissed(true);
+    try { localStorage.setItem(AD_GRACE_EXPIRED_DISMISSED_KEY, 'true'); } catch {}
+  }, []);
 
   const [showAdModal, setShowAdModal] = useState(false);
 
@@ -129,8 +139,10 @@ export default function Home() {
   const handleAdComplete = useCallback(() => {
     setShowAdModal(false);
     try { localStorage.setItem(AD_GRACE_KEY, String(Date.now())); } catch {}
+    try { localStorage.removeItem(AD_GRACE_EXPIRED_DISMISSED_KEY); } catch {}
     refreshAdGrace();
     setAdGraceExpiredHint(false);
+    setAdGraceExpiredDismissed(false);
     primeAudioContext();
     startListening();
     setHasUsedRepeller(true);
@@ -335,11 +347,21 @@ export default function Home() {
           )}
 
           {/* Expired grace — prompt to watch a new ad */}
-          {!isPremium && adGraceExpiredHint && !isAutoOn && detectorState !== 'denied' && (
+          {!isPremium && adGraceExpiredHint && !adGraceExpiredDismissed && !isAutoOn && detectorState !== 'denied' && (
             <div className="mt-3 rounded-xl bg-card border border-border p-3 space-y-2">
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                {t.adGraceExpiredNote}
-              </p>
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-[11px] text-muted-foreground leading-relaxed flex-1">
+                  {t.adGraceExpiredNote}
+                </p>
+                <button
+                  onClick={handleDismissAdGraceExpired}
+                  className="p-1 rounded-lg text-muted-foreground/50 hover:text-muted-foreground hover:bg-card/60 transition-all active:scale-95 shrink-0"
+                  aria-label={t.adGraceExpiredDismiss}
+                  title={t.adGraceExpiredDismiss}
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
               <button
                 onClick={() => setShowAdModal(true)}
                 className="w-full py-2 rounded-lg bg-primary text-primary-foreground text-xs font-black uppercase tracking-widest shadow-[0_0_12px_rgba(255,183,3,0.25)] active:scale-95 transition-transform"

@@ -65,6 +65,7 @@ export interface Translations {
   adGraceRemaining: string;
   // Shown when free user's grace has expired and auto-detect can't restore
   adGraceExpiredNote: string;
+  adGraceExpiredDismiss: string;
   // PWA install prompt
   installPromptTitle: string;
   installPromptBody: string;
@@ -128,6 +129,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'Skjul dette tipset',
     adGraceRemaining: 'Annonse-fri i:',
     adGraceExpiredNote: 'Annonsetilgangen er utløpt — se en kort annonse for å aktivere Auto-detect igjen',
+    adGraceExpiredDismiss: 'Ikke nå',
     installPromptTitle: 'Legg til på startskjermen',
     installPromptBody: 'Installer HundStopp for rask tilgang med ett trykk — ingen appbutikk nødvendig.',
     installButton: 'Installer app',
@@ -187,6 +189,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'Hide this tip',
     adGraceRemaining: 'Ad-free for:',
     adGraceExpiredNote: 'Your ad access has expired — watch a short ad to re-enable auto-detect',
+    adGraceExpiredDismiss: 'Not now',
     installPromptTitle: 'Add to Home Screen',
     installPromptBody: 'Install HundStopp for quick one-tap access — no app store needed.',
     installButton: 'Install App',
@@ -246,6 +249,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'यह सुझाव छुपाएं',
     adGraceRemaining: 'विज्ञापन-मुक्त:',
     adGraceExpiredNote: 'विज्ञापन-अवधि समाप्त — Auto-detect फिर चालू करने के लिए एक छोटा विज्ञापन देखें',
+    adGraceExpiredDismiss: 'अभी नहीं',
     installPromptTitle: 'होम स्क्रीन पर जोड़ें',
     installPromptBody: 'HundStopp इंस्टॉल करें — एक टैप में तुरंत उपयोग, कोई ऐप स्टोर नहीं।',
     installButton: 'ऐप इंस्टॉल करें',
@@ -305,6 +309,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'یہ مشورہ چھپائیں',
     adGraceRemaining: 'اشتہار سے پاک:',
     adGraceExpiredNote: 'آپ کی اشتہار رسائی ختم ہو گئی — Auto-detect دوبارہ فعال کرنے کے لیے ایک چھوٹا اشتہار دیکھیں',
+    adGraceExpiredDismiss: 'ابھی نہیں',
     installPromptTitle: 'ہوم اسکرین پر شامل کریں',
     installPromptBody: 'HundStopp انسٹال کریں — ایک ٹیپ میں فوری رسائی، کوئی ایپ اسٹور نہیں۔',
     installButton: 'ایپ انسٹال کریں',
@@ -364,6 +369,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'این راهنما را پنهان کن',
     adGraceRemaining: 'بدون آگهی تا:',
     adGraceExpiredNote: 'دسترسی آگهی منقضی شد — برای فعال‌سازی مجدد Auto-detect یک آگهی کوتاه ببینید',
+    adGraceExpiredDismiss: 'نه الان',
     installPromptTitle: 'به صفحه اصلی اضافه کنید',
     installPromptBody: 'HundStopp را نصب کنید — دسترسی سریع با یک ضربه، بدون فروشگاه برنامه.',
     installButton: 'نصب برنامه',
@@ -423,6 +429,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'Bu ipucunu gizle',
     adGraceRemaining: 'Reklamsız kalan:',
     adGraceExpiredNote: 'Reklam erişiminiz sona erdi — otomatik algılamayı yeniden etkinleştirmek için kısa bir reklam izleyin',
+    adGraceExpiredDismiss: 'Şimdi değil',
     installPromptTitle: 'Ana ekrana ekle',
     installPromptBody: 'HundStopp\'u yükle — tek dokunuşla hızlı erişim, uygulama mağazası gerekmez.',
     installButton: 'Uygulamayı yükle',
@@ -482,6 +489,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'Скрий този съвет',
     adGraceRemaining: 'Без реклами за:',
     adGraceExpiredNote: 'Достъпът ви изтече — гледайте кратка реклама за да активирате Auto-detect отново',
+    adGraceExpiredDismiss: 'Не сега',
     installPromptTitle: 'Добави на началния екран',
     installPromptBody: 'Инсталирай HundStopp — бърз достъп с едно докосване, без магазин за приложения.',
     installButton: 'Инсталирай приложението',
@@ -541,6 +549,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'Ascunde acest sfat',
     adGraceRemaining: 'Fără reclame:',
     adGraceExpiredNote: 'Accesul tău a expirat — urmărește un anunț scurt pentru a reactiva detectarea auto',
+    adGraceExpiredDismiss: 'Nu acum',
     installPromptTitle: 'Adaugă pe ecranul principal',
     installPromptBody: 'Instalează HundStopp — acces rapid cu o singură atingere, fără magazin de aplicații.',
     installButton: 'Instalează aplicația',
@@ -600,6 +609,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'Sembunyikan tips ini',
     adGraceRemaining: 'Bebas iklan:',
     adGraceExpiredNote: 'Akses iklan Anda telah berakhir — tonton iklan singkat untuk mengaktifkan kembali deteksi otomatis',
+    adGraceExpiredDismiss: 'Nanti saja',
     installPromptTitle: 'Tambah ke Layar Utama',
     installPromptBody: 'Instal HundStopp — akses cepat satu ketukan, tanpa toko aplikasi.',
     installButton: 'Instal Aplikasi',
@@ -659,6 +669,7 @@ export const translations: Record<Lang, Translations> = {
     micDeniedDismiss: 'إخفاء هذه النصيحة',
     adGraceRemaining: 'بدون إعلانات لمدة:',
     adGraceExpiredNote: 'انتهت مدة الوصول — شاهد إعلانًا قصيرًا لإعادة تفعيل الكشف التلقائي',
+    adGraceExpiredDismiss: 'ليس الآن',
     installPromptTitle: 'أضف إلى الشاشة الرئيسية',
     installPromptBody: 'ثبّت HundStopp للوصول السريع بنقرة واحدة — بدون متجر تطبيقات.',
     installButton: 'تثبيت التطبيق',
