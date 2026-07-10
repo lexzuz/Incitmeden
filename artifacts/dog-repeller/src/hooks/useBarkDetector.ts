@@ -34,6 +34,10 @@ export function useBarkDetector({
   const silenceDelayRef  = useRef(silenceDelay);
   useEffect(() => { silenceDelayRef.current = silenceDelay; }, [silenceDelay]);
 
+  // Keep a live ref to state so the watchdog interval can read it without stale closures
+  const stateRef = useRef<DetectorState>('idle');
+  useEffect(() => { stateRef.current = state; }, [state]);
+
   const cleanup = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
     if (silenceTimer.current) clearTimeout(silenceTimer.current);
@@ -127,6 +131,24 @@ export function useBarkDetector({
       setState('denied');
     }
   }, [threshold, silenceDelay, onBarkDetected, onSilence, cleanup]);
+
+  // AudioContext watchdog — every 10 s, resume the detector's AudioContext if Android
+  // suspended it while the detector is actively listening or has detected a bark.
+  // The detect loop keeps ticking via requestAnimationFrame but reads silence when the
+  // context is suspended; resuming it silently restores real microphone data.
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      const s = stateRef.current;
+      if (s !== 'listening' && s !== 'detected') return;
+      const ctx = audioCtxRef.current;
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        try { await ctx.resume(); } catch {}
+      }
+    }, 10_000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // Stop if component unmounts
   useEffect(() => () => cleanup(), [cleanup]);
