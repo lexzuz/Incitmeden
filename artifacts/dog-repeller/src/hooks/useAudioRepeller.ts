@@ -65,6 +65,7 @@ export function useAudioRepeller() {
       analyserRef.current = null;
     }
     gainNodeRef.current = null;
+    isStartingRef.current = false;
     setIsActive(false);
   }, []);
 
@@ -186,7 +187,11 @@ export function useAudioRepeller() {
     gainNodeRef.current = gain;
     analyserRef.current = analyser;
     setIsActive(true);
-    isStartingRef.current = false;
+    // Clear the guard via microtask so it is still true for the remainder of
+    // the current synchronous call stack (blocking a double-tap in the same
+    // tick) but is cleared before any async caller (watchdog interval,
+    // visibilitychange handler, mode-change effect) tries to call startSound.
+    Promise.resolve().then(() => { isStartingRef.current = false; });
   }, []);
 
   const toggleSound = useCallback(() => {

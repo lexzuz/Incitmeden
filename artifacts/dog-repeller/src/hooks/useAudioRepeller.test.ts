@@ -176,6 +176,58 @@ describe('useAudioRepeller watchdog', () => {
   });
 
   // -------------------------------------------------------------------------
+  // #33 — double-tap guard: two rapid toggleSound calls → only one oscillator
+  // -------------------------------------------------------------------------
+  it('creates only one oscillator graph when toggleSound is called twice in the same tick', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    // Call toggleSound twice synchronously before React re-renders
+    await act(async () => {
+      result.current.toggleSound();
+      result.current.toggleSound();
+    });
+
+    // Exactly one oscillator should have been created
+    expect(mockCtx.createOscillator).toHaveBeenCalledTimes(1);
+  });
+
+  // -------------------------------------------------------------------------
+  // #33 regression — guard must not deadlock watchdog after a mode-change restart
+  // -------------------------------------------------------------------------
+  it('watchdog can rebuild the graph after a mode-change restart while active', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    // Initial start
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    // Simulate what the mode-change effect does: call startSound while already active
+    await act(async () => {
+      result.current.startEmitting(); // calls startSound internally
+    });
+
+    // Drain microtasks so the guard clears
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const callsAfterModeRestart = mockCtx.createOscillator.mock.calls.length;
+
+    // Null the oscillator ref to trigger watchdog rebuild
+    act(() => {
+      result.current.oscillatorRef.current = null;
+    });
+
+    await act(async () => {
+      vi.advanceTimersByTime(5_100);
+    });
+
+    // Watchdog must have rebuilt the graph — guard was not stuck
+    expect(mockCtx.createOscillator.mock.calls.length).toBeGreaterThan(callsAfterModeRestart);
+  });
+
+  // -------------------------------------------------------------------------
   // Sanity: watchdog does NOT interfere when everything is healthy
   // -------------------------------------------------------------------------
   it('does not call resume() or recreate the graph when everything is healthy', async () => {
