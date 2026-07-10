@@ -1,4 +1,4 @@
-import { WifiOff, AlertTriangle } from 'lucide-react';
+import { WifiOff, AlertTriangle, Download } from 'lucide-react';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useSwCached } from '@/hooks/useSwCached';
 
@@ -11,7 +11,7 @@ import { useSwCached } from '@/hooks/useSwCached';
  *
  * 2. Offline + cached  → yellow "no internet — repeller still works"
  *
- * 3. Offline + uncached/unsupported → red "not cached — reconnect to load next time"
+ * 3. Offline + uncached/unsupported → orange "not cached — connect once to enable offline use"
  */
 export function OfflineIndicator() {
   const isOnline = useOnlineStatus();
@@ -34,7 +34,7 @@ export function OfflineIndicator() {
     return null;
   }
 
-  // Offline
+  // Offline + cached
   if (cacheState === 'cached') {
     return (
       <div
@@ -48,15 +48,18 @@ export function OfflineIndicator() {
     );
   }
 
-  // Offline + uncached or unsupported
+  // Offline + uncached or unsupported — warn the user they need an online visit first
   return (
     <div
       role="alert"
       aria-live="assertive"
-      className="fixed top-0 inset-x-0 z-50 flex items-center justify-center gap-2 bg-red-600/90 text-white text-xs font-semibold py-1.5 px-4 backdrop-blur-sm"
+      className="fixed top-0 inset-x-0 z-50 flex items-center justify-center gap-2 bg-orange-600/95 text-white text-xs font-semibold py-2 px-4 backdrop-blur-sm"
     >
-      <WifiOff size={13} strokeWidth={2.5} />
-      <span>No internet &amp; app not cached — reconnect to load next time</span>
+      <Download size={13} strokeWidth={2.5} className="shrink-0" />
+      <span>
+        App not saved for offline yet — connect to the internet once to enable
+        offline use
+      </span>
     </div>
   );
 }
