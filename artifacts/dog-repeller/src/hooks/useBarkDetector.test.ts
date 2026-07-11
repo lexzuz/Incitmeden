@@ -214,7 +214,53 @@ describe('useBarkDetector AudioContext watchdog', () => {
   });
 
   // -------------------------------------------------------------------------
-  // Scenario 5: multiple suspensions — watchdog fires on every tick
+  // Scenario 5: visibilitychange (hidden → visible) suspends ctx → watchdog recovers
+  // -------------------------------------------------------------------------
+  it('calls ctx.resume() and stays in listening state after visibilitychange suspends AudioContext', async () => {
+    const { result } = renderHook(() =>
+      useBarkDetector({ onBarkDetected, onSilence }),
+    );
+
+    // Start the detector — state should reach 'listening'
+    await act(async () => {
+      await result.current.startListening();
+    });
+
+    expect(result.current.state).toBe('listening');
+
+    // Simulate the browser suspending the AudioContext when the page becomes hidden,
+    // then the page becoming visible again (AudioContext stays suspended until resumed).
+    await act(async () => {
+      (mockCtx as any).state = 'suspended';
+      // Fire visibilitychange: hidden → visible
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'hidden',
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get: () => 'visible',
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    mockCtx.resume.mockClear();
+
+    // Advance past one watchdog tick (10 s) — watchdog should resume the context
+    await act(async () => {
+      vi.advanceTimersByTime(10_100);
+    });
+
+    // Watchdog must have called resume()
+    expect(mockCtx.resume).toHaveBeenCalledTimes(1);
+
+    // Detector must still be in 'listening' state (not stopped or errored)
+    expect(result.current.state).toBe('listening');
+  });
+
+  // -------------------------------------------------------------------------
+  // Scenario 6: multiple suspensions — watchdog fires on every tick
   // -------------------------------------------------------------------------
   it('calls resume() on each watchdog tick while the context stays suspended', async () => {
     // Build a context whose state is permanently 'suspended' (resume is a no-op)
