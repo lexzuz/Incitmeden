@@ -77,6 +77,7 @@ function makeMockAudioContext(initialState: AudioContextState = 'running') {
     get currentTime() { return 0; },
     get sampleRate() { return 44100; },
     get destination() { return {} as AudioDestinationNode; },
+    onstatechange: null as null | ((this: AudioContext, ev: Event) => any),
     resume,
     close: vi.fn(async () => {}),
     createOscillator: vi.fn(makeOscillator),
@@ -505,5 +506,96 @@ describe('useAudioRepeller iOS screen lock (pagehide/pageshow)', () => {
     });
 
     expect(mockCtx.createOscillator.mock.calls.length).toBeGreaterThan(createOscCallsAfterStart);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// #55 — iOS Low Power Mode alert (AudioContext.onstatechange)
+// ---------------------------------------------------------------------------
+
+describe('useAudioRepeller AudioContext.onstatechange (iOS low-power alert)', () => {
+  let mockCtx: ReturnType<typeof makeMockAudioContext>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mockCtx = makeMockAudioContext('running');
+    vi.stubGlobal('AudioContext', vi.fn(function () { return mockCtx; }));
+    vi.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+    vi.spyOn(Storage.prototype, 'setItem').mockReturnValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('calls resume() immediately via onstatechange when the context suspends mid-session, without waiting for the watchdog', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    expect(mockCtx.onstatechange).toBeTypeOf('function');
+    mockCtx.resume.mockClear();
+
+    // Simulate the iOS low-power alert suspending the context mid-session,
+    // then firing the native onstatechange callback immediately (no timer
+    // advance — this must not depend on the watchdog interval).
+    (mockCtx as any)._state = 'suspended';
+    Object.defineProperty(mockCtx, 'state', {
+      configurable: true,
+      get() { return (this as any)._state ?? 'running'; },
+    });
+
+    await act(async () => {
+      await mockCtx.onstatechange!({} as Event);
+    });
+
+    expect(mockCtx.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('rebuilds the audio graph via onstatechange if the oscillator was also torn down', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    const createOscCallsAfterStart = mockCtx.createOscillator.mock.calls.length;
+
+    (mockCtx as any)._state = 'suspended';
+    Object.defineProperty(mockCtx, 'state', {
+      configurable: true,
+      get() { return (this as any)._state ?? 'running'; },
+    });
+    act(() => {
+      result.current.oscillatorRef.current = null;
+    });
+
+    await act(async () => {
+      await mockCtx.onstatechange!({} as Event);
+    });
+
+    expect(mockCtx.createOscillator.mock.calls.length).toBeGreaterThan(createOscCallsAfterStart);
+  });
+
+  it('does not call resume() via onstatechange when the context is still running', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    mockCtx.resume.mockClear();
+
+    // Context fires a statechange event but remains 'running' (e.g. a
+    // transient/duplicate event) — should be a no-op.
+    await act(async () => {
+      await mockCtx.onstatechange!({} as Event);
+    });
+
+    expect(mockCtx.resume).not.toHaveBeenCalled();
   });
 });

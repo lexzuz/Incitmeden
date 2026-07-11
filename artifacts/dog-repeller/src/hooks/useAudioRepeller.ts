@@ -283,6 +283,32 @@ export function useAudioRepeller() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActive, frequency, volume]);
 
+  // #55 — iOS's system-level Low Power Mode alert can suspend the
+  // AudioContext without ever firing visibilitychange or pageshow (the tab
+  // stays visible/foregrounded the whole time), leaving a silence window
+  // until the next watchdog tick. Listening directly on the AudioContext's
+  // onstatechange closes that gap immediately: it fires the instant the
+  // context transitions to 'suspended', regardless of what caused it.
+  useEffect(() => {
+    if (!isActive) return;
+    const ctx = audioContextRef.current;
+    if (!ctx) return;
+
+    const handleStateChange = async () => {
+      if (ctx.state !== 'suspended') return;
+      try { await ctx.resume(); } catch {}
+      if (!oscillatorRef.current) {
+        startSound(frequency, volume, activeModeRef.current);
+      }
+    };
+
+    ctx.onstatechange = handleStateChange;
+    return () => {
+      if (ctx.onstatechange === handleStateChange) ctx.onstatechange = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isActive, frequency, volume]);
+
   // AudioContext watchdog — every 10 s, check two independent failure modes:
   //   1. Context suspended (Android screen-dim / battery saver) → resume it
   //   2. Oscillator node gone while context is running → recreate the graph
