@@ -432,3 +432,78 @@ describe('useAudioRepeller iOS visibility (visibilitychange)', () => {
     expect(mockCtx.resume).toHaveBeenCalledTimes(1);
   });
 });
+
+// ---------------------------------------------------------------------------
+// iOS screen-lock tests (pagehide/pageshow)
+// ---------------------------------------------------------------------------
+
+describe('useAudioRepeller iOS screen lock (pagehide/pageshow)', () => {
+  let mockCtx: ReturnType<typeof makeMockAudioContext>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    mockCtx = makeMockAudioContext('running');
+    vi.stubGlobal('AudioContext', vi.fn(function () { return mockCtx; }));
+    vi.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+    vi.spyOn(Storage.prototype, 'setItem').mockReturnValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('resumes a suspended AudioContext immediately on pageshow after screen lock/unlock', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    // Simulate iOS suspending the AudioContext while the screen was locked
+    (mockCtx as any)._state = 'suspended';
+    Object.defineProperty(mockCtx, 'state', {
+      configurable: true,
+      get() { return (this as any)._state ?? 'running'; },
+    });
+
+    // pagehide fires when the side button locks the screen — no action expected
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+
+    mockCtx.resume.mockClear();
+
+    // pageshow fires when the device is unlocked and Safari restores the page
+    await act(async () => {
+      window.dispatchEvent(new Event('pageshow'));
+    });
+
+    expect(mockCtx.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('rebuilds the audio graph on pageshow if the oscillator was killed during screen lock', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    const createOscCallsAfterStart = mockCtx.createOscillator.mock.calls.length;
+
+    // Simulate Safari tearing down the audio graph while locked
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'));
+    });
+    act(() => {
+      result.current.oscillatorRef.current = null;
+    });
+
+    await act(async () => {
+      window.dispatchEvent(new Event('pageshow'));
+    });
+
+    expect(mockCtx.createOscillator.mock.calls.length).toBeGreaterThan(createOscCallsAfterStart);
+  });
+});

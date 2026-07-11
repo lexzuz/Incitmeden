@@ -261,6 +261,28 @@ export function useAudioRepeller() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isActive, frequency, volume]);
 
+  // #54 — iOS screen lock (side button) fires pagehide/pageshow rather than
+  // (or in addition to) visibilitychange. Safari may suspend/tear down the
+  // AudioContext across that lifecycle without ever firing visibilitychange,
+  // so resume + rebuild on pageshow too rather than relying solely on the
+  // visibilitychange handler above or waiting for the next watchdog tick.
+  useEffect(() => {
+    if (!isActive) return;
+    const handlePageShow = async () => {
+      const ctx = audioContextRef.current;
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        try { await ctx.resume(); } catch {}
+      }
+      if (!oscillatorRef.current) {
+        startSound(frequency, volume, activeModeRef.current);
+      }
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isActive, frequency, volume]);
+
   // AudioContext watchdog — every 10 s, check two independent failure modes:
   //   1. Context suspended (Android screen-dim / battery saver) → resume it
   //   2. Oscillator node gone while context is running → recreate the graph
