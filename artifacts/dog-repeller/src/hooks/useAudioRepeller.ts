@@ -41,6 +41,12 @@ export function useAudioRepeller() {
   const extraNodesRef = useRef<AudioNode[]>([]);
   // Guard against concurrent startSound calls (rapid double-tap)
   const isStartingRef = useRef(false);
+  // Tracks whichever mode is actually sounding right now — may differ from
+  // the user-selected `mode` when bark auto-detect forces ultrasound while
+  // Wildlife is selected for manual use (see startEmitting below). Recovery
+  // logic (watchdog, visibilitychange) must resume with THIS mode, not the
+  // selector state, or a recovered tone could silently flip to bee-swarm.
+  const activeModeRef = useRef<SoundMode>(mode);
 
   const stopSound = useCallback(() => {
     // Clean up any extra nodes created by wildlife mode
@@ -73,6 +79,7 @@ export function useAudioRepeller() {
     // #33 — prevent silent double-start from rapid taps before state updates
     if (isStartingRef.current) return;
     isStartingRef.current = true;
+    activeModeRef.current = soundMode;
 
     if (!audioContextRef.current) {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
@@ -246,13 +253,13 @@ export function useAudioRepeller() {
         try { await ctx.resume(); } catch {}
       }
       if (!oscillatorRef.current) {
-        startSound(frequency, volume, mode);
+        startSound(frequency, volume, activeModeRef.current);
       }
     };
     document.addEventListener('visibilitychange', handleVisible);
     return () => document.removeEventListener('visibilitychange', handleVisible);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, frequency, volume, mode]);
+  }, [isActive, frequency, volume]);
 
   // AudioContext watchdog — every 10 s, check two independent failure modes:
   //   1. Context suspended (Android screen-dim / battery saver) → resume it
@@ -273,13 +280,13 @@ export function useAudioRepeller() {
       // Step 2 — check oscillator liveness regardless of context state.
       // If the ref is gone the graph was killed; rebuild it.
       if (!oscillatorRef.current) {
-        startSound(frequency, volume, mode);
+        startSound(frequency, volume, activeModeRef.current);
       }
     }, 5_000);
 
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, frequency, volume, mode]);
+  }, [isActive, frequency, volume]);
 
   // Cleanup — stop all nodes before closing context so wildlife-mode
   // extra nodes (bee oscillators, noise source) don't outlive the component.
@@ -306,9 +313,13 @@ export function useAudioRepeller() {
     }
   }, []);
 
-  // Expose startSound so bark detector can trigger repeller programmatically
-  const startEmitting = useCallback(() => {
-    startSound(frequency, volume, mode);
+  // Expose startSound so bark detector can trigger repeller programmatically.
+  // Accepts an optional override mode: auto-detect always wants ultrasound
+  // (this app's primary purpose is dogs), even if Wildlife is currently
+  // selected for manual use — so it passes 'continuous'/'pulse' explicitly
+  // without touching the persisted `mode` selection.
+  const startEmitting = useCallback((overrideMode?: SoundMode) => {
+    startSound(frequency, volume, overrideMode ?? mode);
   }, [startSound, frequency, volume, mode]);
 
   return {

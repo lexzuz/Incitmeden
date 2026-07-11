@@ -91,7 +91,18 @@ export default function Home() {
     analyserRef,
   } = useAudioRepeller();
 
-  const handleBarkDetected = useCallback(() => { startEmitting(); }, [startEmitting]);
+  // Auto-detect must always repel with ultrasound, even when Wildlife mode is
+  // selected for manual use — this app's primary purpose is dogs, so a bark
+  // should never trigger the bee-swarm sound. Remember the last continuous/
+  // pulse choice so the override respects the user's preferred ultrasonic style.
+  const lastUltrasonicModeRef = useRef<SoundMode>(mode !== 'wildlife' ? mode : 'continuous');
+  useEffect(() => {
+    if (mode !== 'wildlife') lastUltrasonicModeRef.current = mode;
+  }, [mode]);
+
+  const handleBarkDetected = useCallback(() => {
+    startEmitting(mode === 'wildlife' ? lastUltrasonicModeRef.current : undefined);
+  }, [startEmitting, mode]);
   const handleSilence      = useCallback(() => { stopSound(); },    [stopSound]);
 
   const { state: detectorState, micLevel, startListening, stopListening } =
