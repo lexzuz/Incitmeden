@@ -84,6 +84,23 @@ function stubBrowserApis() {
   // localStorage — suppress errors
   vi.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {});
+
+  // jsdom/happy-dom has no navigator.serviceWorker by default, so
+  // useSwCached() falls back to 'unsupported' and OfflineIndicator renders
+  // its "not cached yet" (role="alert") variant instead of the expected
+  // "repeller still works offline" (role="status") one. Stub a controller
+  // so tests reflect a returning visitor whose SW is already active — the
+  // realistic case these tests are meant to cover.
+  Object.defineProperty(navigator, 'serviceWorker', {
+    value: {
+      controller: {},
+      getRegistration: vi.fn(async () => ({ active: {} })),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    },
+    configurable: true,
+    writable: true,
+  });
 }
 
 // ---------------------------------------------------------------------------

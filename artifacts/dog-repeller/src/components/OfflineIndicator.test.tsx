@@ -21,6 +21,25 @@ function fireWindowEvent(name: 'online' | 'offline') {
   window.dispatchEvent(new Event(name));
 }
 
+// jsdom/happy-dom has no navigator.serviceWorker by default, so
+// useSwCached() falls back to 'unsupported' and the offline banner renders
+// its "not cached yet" (role="alert") variant instead of the expected
+// "repeller still works offline" (role="status") one. Stub a controller so
+// tests reflect a returning visitor whose SW is already active — the
+// realistic case these tests are meant to cover.
+function stubServiceWorkerCached() {
+  Object.defineProperty(navigator, 'serviceWorker', {
+    value: {
+      controller: {},
+      getRegistration: vi.fn(async () => ({ active: {} })),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    },
+    configurable: true,
+    writable: true,
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Suite
 // ---------------------------------------------------------------------------
@@ -31,6 +50,7 @@ describe('OfflineIndicator', () => {
   });
 
   it('renders nothing when the device is online', () => {
+    stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
 
     render(<OfflineIndicator />);
@@ -39,6 +59,7 @@ describe('OfflineIndicator', () => {
   });
 
   it('renders the banner when the device is offline', () => {
+    stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<OfflineIndicator />);
@@ -47,6 +68,7 @@ describe('OfflineIndicator', () => {
   });
 
   it('displays the correct user-facing message when offline', () => {
+    stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<OfflineIndicator />);
@@ -57,6 +79,7 @@ describe('OfflineIndicator', () => {
   });
 
   it('has aria-live="polite" so screen readers announce it non-intrusively', () => {
+    stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<OfflineIndicator />);
@@ -66,6 +89,7 @@ describe('OfflineIndicator', () => {
   });
 
   it('appears when the "offline" event fires while the component is mounted', () => {
+    stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
 
     render(<OfflineIndicator />);
@@ -80,6 +104,7 @@ describe('OfflineIndicator', () => {
   });
 
   it('disappears when the "online" event fires after being offline', () => {
+    stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<OfflineIndicator />);
