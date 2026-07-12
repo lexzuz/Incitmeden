@@ -257,48 +257,52 @@ export function useAudioRepeller() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
+  // #66 — four independent interruption sources (tab-hide, iOS screen lock,
+  // OS low-power suspend, and the plain watchdog poll) all need the exact
+  // same recovery: resume a suspended context, then rebuild the graph with
+  // activeModeRef (never the selector `mode`) if the oscillator is gone.
+  // That logic used to be copy-pasted into four separate handlers (#32, #54,
+  // #55, and the watchdog below); any future tweak — e.g. a new failure
+  // check, a different backoff, a fix to which mode gets restored — had to
+  // be applied in all four places or it would silently drift out of sync.
+  // Routing every handler through this single function makes drift
+  // structurally impossible: there is only one place left to edit.
+  const attemptRecovery = useCallback(async () => {
+    const ctx = audioContextRef.current;
+    if (!ctx) return;
+    if (ctx.state === 'suspended') {
+      try { await ctx.resume(); } catch {}
+    }
+    if (!oscillatorRef.current) {
+      startSound(frequency, volume, activeModeRef.current);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [frequency, volume, startSound]);
+
   // #32 — iOS hides the tab → AudioContext suspends, graph may be killed.
-  // visibilitychange fires immediately when the user returns; resume + rebuild there
+  // visibilitychange fires immediately when the user returns; recover there
   // rather than waiting for the next 5 s watchdog tick.
   useEffect(() => {
     if (!isActive) return;
-    const handleVisible = async () => {
+    const handleVisible = () => {
       if (document.visibilityState !== 'visible') return;
-      const ctx = audioContextRef.current;
-      if (!ctx) return;
-      if (ctx.state === 'suspended') {
-        try { await ctx.resume(); } catch {}
-      }
-      if (!oscillatorRef.current) {
-        startSound(frequency, volume, activeModeRef.current);
-      }
+      attemptRecovery();
     };
     document.addEventListener('visibilitychange', handleVisible);
     return () => document.removeEventListener('visibilitychange', handleVisible);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, frequency, volume]);
+  }, [isActive, attemptRecovery]);
 
   // #54 — iOS screen lock (side button) fires pagehide/pageshow rather than
   // (or in addition to) visibilitychange. Safari may suspend/tear down the
   // AudioContext across that lifecycle without ever firing visibilitychange,
-  // so resume + rebuild on pageshow too rather than relying solely on the
+  // so recover on pageshow too rather than relying solely on the
   // visibilitychange handler above or waiting for the next watchdog tick.
   useEffect(() => {
     if (!isActive) return;
-    const handlePageShow = async () => {
-      const ctx = audioContextRef.current;
-      if (!ctx) return;
-      if (ctx.state === 'suspended') {
-        try { await ctx.resume(); } catch {}
-      }
-      if (!oscillatorRef.current) {
-        startSound(frequency, volume, activeModeRef.current);
-      }
-    };
+    const handlePageShow = () => attemptRecovery();
     window.addEventListener('pageshow', handlePageShow);
     return () => window.removeEventListener('pageshow', handlePageShow);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, frequency, volume]);
+  }, [isActive, attemptRecovery]);
 
   // #55 — iOS's system-level Low Power Mode alert can suspend the
   // AudioContext without ever firing visibilitychange or pageshow (the tab
@@ -311,47 +315,25 @@ export function useAudioRepeller() {
     const ctx = audioContextRef.current;
     if (!ctx) return;
 
-    const handleStateChange = async () => {
-      if (ctx.state !== 'suspended') return;
-      try { await ctx.resume(); } catch {}
-      if (!oscillatorRef.current) {
-        startSound(frequency, volume, activeModeRef.current);
-      }
+    const handleStateChange = () => {
+      if (ctx.state === 'suspended') attemptRecovery();
     };
 
     ctx.onstatechange = handleStateChange;
     return () => {
       if (ctx.onstatechange === handleStateChange) ctx.onstatechange = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, frequency, volume]);
+  }, [isActive, attemptRecovery]);
 
-  // AudioContext watchdog — every 10 s, check two independent failure modes:
-  //   1. Context suspended (Android screen-dim / battery saver) → resume it
-  //   2. Oscillator node gone while context is running → recreate the graph
-  // Either condition triggers a full startSound so tone generation resumes.
+  // AudioContext watchdog — every 5 s, fall back to the same recovery for
+  // any interruption the three event-driven handlers above didn't catch
+  // (e.g. Android screen-dim/battery saver, which fires neither
+  // visibilitychange nor a context statechange in some OEM browsers).
   useEffect(() => {
     if (!isActive) return;
-
-    const interval = setInterval(async () => {
-      const ctx = audioContextRef.current;
-      if (!ctx) return;
-
-      // Step 1 — resume a suspended context
-      if (ctx.state === 'suspended') {
-        try { await ctx.resume(); } catch {}
-      }
-
-      // Step 2 — check oscillator liveness regardless of context state.
-      // If the ref is gone the graph was killed; rebuild it.
-      if (!oscillatorRef.current) {
-        startSound(frequency, volume, activeModeRef.current);
-      }
-    }, 5_000);
-
+    const interval = setInterval(() => attemptRecovery(), 5_000);
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isActive, frequency, volume]);
+  }, [isActive, attemptRecovery]);
 
   // Cleanup — stop all nodes before closing context so wildlife-mode
   // extra nodes (bee oscillators, noise source) don't outlive the component.
