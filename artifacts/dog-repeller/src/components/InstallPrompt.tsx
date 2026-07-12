@@ -32,9 +32,9 @@ function isStandalone(): boolean {
 }
 
 // Key to remember when the user dismissed the prompt
-const DISMISSED_KEY = 'hundstopp_install_dismissed';
+export const DISMISSED_KEY = 'hundstopp_install_dismissed';
 // 30 days
-const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const COOKIE_MAX_AGE = 30 * 24 * 60 * 60; // seconds
 
 function getCookieDismissed(): boolean {
@@ -51,7 +51,7 @@ function setCookieDismissed(): void {
   } catch {}
 }
 
-function isDismissed(): boolean {
+export function isDismissed(): boolean {
   try {
     const raw = localStorage.getItem(DISMISSED_KEY);
     if (raw) {
