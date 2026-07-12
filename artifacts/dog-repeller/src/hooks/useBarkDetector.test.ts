@@ -306,6 +306,35 @@ describe('useBarkDetector AudioContext watchdog', () => {
     // resume() should have been called once per tick (≥3 times)
     expect(permanentlySuspended.resumeSpy.mock.calls.length).toBeGreaterThanOrEqual(3);
   });
+
+  // -------------------------------------------------------------------------
+  // Scenario 7 (#64): AudioContext fully closed (not just suspended) mid-session
+  // -------------------------------------------------------------------------
+  it('transitions to denied instead of hanging when AudioContext is closed mid-session', async () => {
+    const { result } = renderHook(() =>
+      useBarkDetector({ onBarkDetected, onSilence }),
+    );
+
+    await act(async () => {
+      await result.current.startListening();
+    });
+
+    expect(result.current.state).toBe('listening');
+
+    // Simulate the OS tearing the AudioContext down entirely (not merely
+    // suspending it) — resume() would throw/no-op on a closed context.
+    (mockCtx as any).state = 'closed';
+    mockCtx.resume.mockClear();
+
+    await act(async () => {
+      vi.advanceTimersByTime(10_100);
+    });
+
+    // Must not attempt to resume a closed context...
+    expect(mockCtx.resume).not.toHaveBeenCalled();
+    // ...and must not hang silently in 'listening' — surfaces as 'denied' instead.
+    expect(result.current.state).toBe('denied');
+  });
 });
 
 // Alias used in scenario 2 — same hook, different name for readability

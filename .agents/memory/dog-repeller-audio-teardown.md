@@ -1,19 +1,11 @@
 ---
-name: dog-repeller audio node teardown
-description: Why the Web Audio node cleanup in useAudioRepeller must stay a single shared routine, not copies per call site.
+name: Audio node teardown must cover every ref
+description: Why the dog-repeller audio hook uses one shared teardown/recovery function instead of per-call-site copies
 ---
 
-`useAudioRepeller.ts` builds a Web Audio graph (oscillator, optional LFO, analyser, and — for wildlife
-mode — a variable-length list of extra nodes in `extraNodesRef`). Every place that tears the graph
-down (start-before-rebuild, explicit stop, unmount) needs to stop/disconnect the *same* full set of
-refs.
+## Rule
+Any place that stops/rebuilds the Web Audio graph (oscillator, LFO, analyser, wildlife-mode extra nodes) or recovers from AudioContext suspension must go through a single shared function, never a duplicated inline block.
 
-**Why:** the cleanup block inside `startSound` was written by listing refs individually and omitted
-`extraNodesRef`, while `stopSound` and the unmount effect both cleared it correctly. Result: every
-restart while in wildlife mode (mode-change, watchdog rebuild, visibility/pageshow recovery) left the
-previous bee-swarm oscillators + noise source running and layered a new set on top — an accumulating,
-silent double-start that only showed up as compounding audio, never an error.
+**Why:** Three near-identical "stop and disconnect every node" blocks (stopSound, startSound, unmount cleanup) and four near-identical "resume + rebuild" blocks (watchdog, visibilitychange, pageshow, onstatechange) previously drifted out of sync — one copy silently missed clearing wildlife-mode extra nodes, causing a node leak that only surfaced as accumulating background audio, not an error.
 
-**How to apply:** when adding a new node type or ref to this hook, or reviewing similar record patterns
-elsewhere, prefer one shared teardown function called from every site instead of parallel per-site
-lists — a per-site list is exactly the shape of bug that caused this.
+**How to apply:** In `artifacts/dog-repeller/src/hooks/useAudioRepeller.ts`, node cleanup goes through `teardownAudioNodes()` and interruption recovery goes through `attemptRecovery()` (which always restores `activeModeRef.current`, never the user-selected `mode`, since bark auto-detect can override the sounding mode independently of the selector). When adding a new audio node type or a new interruption source, extend these shared functions rather than adding another parallel copy.

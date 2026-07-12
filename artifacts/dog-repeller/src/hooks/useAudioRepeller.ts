@@ -48,8 +48,15 @@ export function useAudioRepeller() {
   // selector state, or a recovered tone could silently flip to bee-swarm.
   const activeModeRef = useRef<SoundMode>(mode);
 
-  const stopSound = useCallback(() => {
-    // Clean up any extra nodes created by wildlife mode
+  // #67 — stop/disconnect every live audio node ref (oscillator, LFO, LFO
+  // gain, analyser, and wildlife-mode extra nodes) and clear the refs. This
+  // used to be copy-pasted into stopSound, startSound (to clear the previous
+  // graph before building a new one), and the unmount cleanup effect — the
+  // exact pattern that caused the #56 extraNodesRef leak, where one of the
+  // three copies quietly fell out of sync with the others. Routing every
+  // call site through this one helper makes that class of drift impossible:
+  // a future new node type only needs to be added here once.
+  const teardownAudioNodes = useCallback(() => {
     extraNodesRef.current.forEach(node => {
       try { if ('stop' in node) (node as any).stop(); node.disconnect(); } catch {}
     });
@@ -70,10 +77,14 @@ export function useAudioRepeller() {
       analyserRef.current.disconnect();
       analyserRef.current = null;
     }
+  }, []);
+
+  const stopSound = useCallback(() => {
+    teardownAudioNodes();
     gainNodeRef.current = null;
     isStartingRef.current = false;
     setIsActive(false);
-  }, []);
+  }, [teardownAudioNodes]);
 
   const startSound = useCallback((frequencyHz: number, volumePct: number, soundMode: SoundMode) => {
     // #33 — prevent silent double-start from rapid taps before state updates
@@ -91,35 +102,11 @@ export function useAudioRepeller() {
       ctx.resume();
     }
 
-    // Stop any existing nodes
-    if (lfoRef.current) {
-      try { lfoRef.current.stop(); lfoRef.current.disconnect(); } catch (e) {}
-      lfoRef.current = null;
-    }
-    if (lfoGainRef.current) {
-      lfoGainRef.current.disconnect();
-      lfoGainRef.current = null;
-    }
-    if (oscillatorRef.current) {
-      try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {}
-      oscillatorRef.current = null;
-    }
-    if (analyserRef.current) {
-      analyserRef.current.disconnect();
-      analyserRef.current = null;
-    }
-    // #56 — extraNodesRef (wildlife-mode bee oscillators + noise source) was
-    // never cleared here, only in stopSound/unmount. Any restart while active
-    // (mode-change effect, watchdog rebuild, visibility/pageshow recovery)
-    // left the previous set of extra nodes running and layered a brand new
-    // set on top — a silent "double start" that compounded with every
-    // restart instead of ever being audible as an error.
-    if (extraNodesRef.current.length > 0) {
-      extraNodesRef.current.forEach(node => {
-        try { if ('stop' in node) (node as any).stop(); node.disconnect(); } catch (e) {}
-      });
-      extraNodesRef.current = [];
-    }
+    // Stop any existing nodes, including wildlife-mode extra nodes (#56 —
+    // these must be cleared on every restart while active, not just on
+    // stopSound/unmount, or the previous set keeps running underneath a
+    // freshly built one).
+    teardownAudioNodes();
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -211,7 +198,7 @@ export function useAudioRepeller() {
     // tick) but is cleared before any async caller (watchdog interval,
     // visibilitychange handler, mode-change effect) tries to call startSound.
     Promise.resolve().then(() => { isStartingRef.current = false; });
-  }, []);
+  }, [teardownAudioNodes]);
 
   const toggleSound = useCallback(() => {
     if (isActive) {
@@ -339,14 +326,10 @@ export function useAudioRepeller() {
   // extra nodes (bee oscillators, noise source) don't outlive the component.
   useEffect(() => {
     return () => {
-      extraNodesRef.current.forEach(node => {
-        try { if ('stop' in node) (node as any).stop(); node.disconnect(); } catch {}
-      });
-      extraNodesRef.current = [];
-      if (lfoRef.current) { try { lfoRef.current.stop(); lfoRef.current.disconnect(); } catch (e) {} }
-      if (oscillatorRef.current) { try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {} }
+      teardownAudioNodes();
       if (audioContextRef.current) { audioContextRef.current.close().catch(() => {}); }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Called during a user-gesture to unlock AudioContext on iOS before auto-detect starts

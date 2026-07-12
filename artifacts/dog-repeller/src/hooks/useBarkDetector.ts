@@ -258,19 +258,33 @@ export function useBarkDetector({
   // suspended it while the detector is actively listening or has detected a bark.
   // The detect loop keeps ticking via requestAnimationFrame but reads silence when the
   // context is suspended; resuming it silently restores real microphone data.
+  //
+  // #64 — a 'suspended' context can be resumed, but a 'closed' one cannot: some
+  // OSes fully tear down the AudioContext (rather than just suspending it) under
+  // memory pressure or after certain system audio interruptions. resume() on a
+  // closed context throws and does nothing, so without this branch the detector
+  // was silently stuck in 'listening' forever — reading data from a dead graph
+  // with no indication anything was wrong. Surface it as 'denied' (the same
+  // terminal state already used elsewhere for unrecoverable mic/audio failures)
+  // instead of hanging silently.
   useEffect(() => {
     const interval = setInterval(async () => {
       const s = stateRef.current;
       if (s !== 'listening' && s !== 'detected') return;
       const ctx = audioCtxRef.current;
       if (!ctx) return;
+      if (ctx.state === 'closed') {
+        cleanup();
+        setState('denied');
+        return;
+      }
       if (ctx.state === 'suspended') {
         try { await ctx.resume(); } catch {}
       }
     }, 10_000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [cleanup]);
 
   // Stop if component unmounts
   useEffect(() => () => cleanup(), [cleanup]);
