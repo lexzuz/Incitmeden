@@ -34,7 +34,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Fiks alltid ting selv direkte i koden (build mode) — bruk aldri task-agenter/prosjekt-tasks-køen for oppfølgingsarbeid. Brukeren opplevde task-agent-køen som for treg og vil ha alt løst direkte i denne sesjonen.
 
 ## Gotchas
 
