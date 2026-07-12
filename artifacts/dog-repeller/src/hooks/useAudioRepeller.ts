@@ -108,6 +108,18 @@ export function useAudioRepeller() {
       analyserRef.current.disconnect();
       analyserRef.current = null;
     }
+    // #56 — extraNodesRef (wildlife-mode bee oscillators + noise source) was
+    // never cleared here, only in stopSound/unmount. Any restart while active
+    // (mode-change effect, watchdog rebuild, visibility/pageshow recovery)
+    // left the previous set of extra nodes running and layered a brand new
+    // set on top — a silent "double start" that compounded with every
+    // restart instead of ever being audible as an error.
+    if (extraNodesRef.current.length > 0) {
+      extraNodesRef.current.forEach(node => {
+        try { if ('stop' in node) (node as any).stop(); node.disconnect(); } catch (e) {}
+      });
+      extraNodesRef.current = [];
+    }
 
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -236,7 +248,12 @@ export function useAudioRepeller() {
 
   // Restart when mode changes
   useEffect(() => {
-    if (isActive) startSound(frequency, volume, mode);
+    // #56 — guard against a restart landing while a previous startSound call
+    // is still in flight (e.g. rapid taps on the mode toggle). startSound
+    // already no-ops when isStartingRef is set, but checking here too keeps
+    // every call site of startSound consistently defended rather than
+    // relying solely on the callee.
+    if (isActive && !isStartingRef.current) startSound(frequency, volume, mode);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode]);
 
@@ -367,6 +384,10 @@ export function useAudioRepeller() {
   // selected for manual use — so it passes 'continuous'/'pulse' explicitly
   // without touching the persisted `mode` selection.
   const startEmitting = useCallback((overrideMode?: SoundMode) => {
+    // #56 — same in-flight guard as the mode-change effect; startSound also
+    // no-ops on isStartingRef, but checking here avoids relying solely on
+    // the callee for a caller (bark auto-detect) that can fire in bursts.
+    if (isStartingRef.current) return;
     startSound(frequency, volume, overrideMode ?? mode);
   }, [startSound, frequency, volume, mode]);
 

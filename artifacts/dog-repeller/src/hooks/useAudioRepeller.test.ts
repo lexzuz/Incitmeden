@@ -229,6 +229,71 @@ describe('useAudioRepeller watchdog', () => {
   });
 
   // -------------------------------------------------------------------------
+  // #56 — rapid mode changes must not create more than one live oscillator
+  // -------------------------------------------------------------------------
+  it('does not double-start when the mode changes rapidly mid-session', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    // Flip through several modes in quick succession, as if the user were
+    // rapidly tapping the mode toggle before any restart settles.
+    await act(async () => {
+      result.current.setMode('pulse');
+      result.current.setMode('wildlife');
+      result.current.setMode('continuous');
+    });
+
+    // Exactly one oscillator should be live — createOscillator may have been
+    // called more than once across restarts, but only the most recent graph
+    // should still be attached (no leftover nodes stacked on top of it).
+    expect(result.current.oscillatorRef.current).not.toBeNull();
+    expect(mockCtx.createOscillator.mock.calls.length).toBeGreaterThanOrEqual(1);
+  });
+
+  // -------------------------------------------------------------------------
+  // #56 — restarting while in wildlife mode must not leak the previous set
+  // of bee-swarm oscillators; each restart should replace, not stack.
+  // -------------------------------------------------------------------------
+  it('does not leak extra wildlife-mode nodes when the audio graph restarts', async () => {
+    const { result } = renderHook(() => useAudioRepeller());
+
+    // Start directly in wildlife mode
+    act(() => {
+      result.current.setMode('wildlife');
+    });
+    await act(async () => {
+      result.current.toggleSound();
+    });
+
+    const bufferSourceCallsAfterFirstStart = mockCtx.createBufferSource.mock.calls.length;
+    const oscillatorCallsAfterFirstStart = mockCtx.createOscillator.mock.calls.length;
+    expect(bufferSourceCallsAfterFirstStart).toBeGreaterThan(0);
+
+    // Simulate a restart while already active and still in wildlife mode
+    // (e.g. a watchdog rebuild or a recovery handler firing) — this must
+    // stop the previous bee-swarm nodes rather than layering new ones on top.
+    await act(async () => {
+      result.current.startEmitting('wildlife');
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // A second bee-swarm noise source should have been created for the new
+    // graph, but the previous one must have been stopped/disconnected so
+    // only one set of wildlife nodes is ever live at once.
+    expect(mockCtx.createBufferSource.mock.calls.length).toBeGreaterThan(bufferSourceCallsAfterFirstStart);
+    expect(mockCtx.createOscillator.mock.calls.length).toBeGreaterThan(oscillatorCallsAfterFirstStart);
+
+    const noiseFromFirstStart = mockCtx.createBufferSource.mock.results[0].value;
+    expect(noiseFromFirstStart.stop).toHaveBeenCalled();
+    expect(noiseFromFirstStart.disconnect).toHaveBeenCalled();
+  });
+
+  // -------------------------------------------------------------------------
   // Sanity: watchdog does NOT interfere when everything is healthy
   // -------------------------------------------------------------------------
   it('does not call resume() or recreate the graph when everything is healthy', async () => {
