@@ -38,8 +38,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icon.svg'],
       manifest: {
-        name: 'Dog Repeller',
-        short_name: 'Dog Repeller',
+        name: 'HundStopp',
+        short_name: 'HundStopp',
         description: 'Ultrasonic dog repeller — keep aggressive dogs away',
         theme_color: '#FFA100',
         background_color: '#0a0a0a',
