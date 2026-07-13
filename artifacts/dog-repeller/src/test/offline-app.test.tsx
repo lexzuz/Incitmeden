@@ -146,7 +146,7 @@ describe('App offline behaviour', () => {
     render(<App />);
 
     // The branded title is rendered in the app shell — confirming the UI painted
-    expect(screen.getByText('HundStopp')).toBeTruthy();
+    expect(screen.getByText('incitmeden')).toBeTruthy();
   });
 
   // ── Test 4 ────────────────────────────────────────────────────────────────

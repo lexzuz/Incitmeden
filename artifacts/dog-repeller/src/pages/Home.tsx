@@ -290,7 +290,7 @@ export default function Home() {
         {/* Header */}
         <div className="text-center mt-6 w-full flex flex-col items-center">
           <ShieldAlert className="w-10 h-10 text-primary mb-3" strokeWidth={1.5} />
-          <h1 className="text-4xl font-black tracking-tighter uppercase text-foreground mb-1">HundStopp</h1>
+          <h1 className="text-4xl font-black tracking-tighter uppercase text-foreground mb-1">incitmeden</h1>
           <p className="text-muted-foreground text-xs font-bold tracking-[0.15em] uppercase text-center px-4">
             {t.subtitle}
           </p>

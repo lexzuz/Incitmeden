@@ -1,0 +1,29 @@
+{
+  "_comment": "TWA (Trusted Web Activity) config blueprint for incitmeden's Android/Play Store wrapper. Placeholder values marked below must be updated once the real domain is live, then fed into Bubblewrap CLI or PWABuilder.com to generate the buildable Android project.",
+  "packageId": "com.incitmeden.app",
+  "host": "REPLACE_WITH_REAL_DOMAIN.com",
+  "name": "incitmeden",
+  "launcherName": "incit-m",
+  "display": "standalone",
+  "themeColor": "#FFA100",
+  "navigationColor": "#0a0a0a",
+  "backgroundColor": "#0a0a0a",
+  "startUrl": "/",
+  "iconUrl": "https://REPLACE_WITH_REAL_DOMAIN.com/icon-512.png",
+  "maskableIconUrl": "https://REPLACE_WITH_REAL_DOMAIN.com/icon-512.png",
+  "shortcuts": [],
+  "orientation": "portrait",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "webManifestUrl": "https://REPLACE_WITH_REAL_DOMAIN.com/manifest.webmanifest"
+}
