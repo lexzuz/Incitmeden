@@ -156,7 +156,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Neste',
     welcomeStart: 'Kom i gang',
     welcomeSkip: 'Hopp over',
-    effectivenessNote: 'Forskning bekrefter at incitmeden er effektiv mot de fleste hunder. Et lite fåtall — anslagsvis 1 av 10–20 — reagerer ikke, vanligvis pga. nedsatt hørsel. Uansett: det er alltid tryggere å gå med incitmeden enn uten i hundefarlige områder.',
+    effectivenessNote: 'Forskning bekrefter at incitmeden virker på de fleste hunder, særlig til å avbryte eller forebygge angrep før de eskalerer. Ingen enhet kan garantere å stoppe en hund som allerede er i full angrepsmodus. Enten du er bud på sen levering, eller barn er alene på skoleveien — det er alltid tryggere å ha incitmeden med enn uten, i hundefarlige områder.',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -222,7 +222,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Next',
     welcomeStart: 'Get started',
     welcomeSkip: 'Skip',
-    effectivenessNote: 'Research confirms incitmeden works on most dogs. A small minority — roughly 1 in 10–20 — may not respond, usually due to hearing loss. Either way, carrying incitmeden is always safer than going without in dog-risk areas.',
+    effectivenessNote: 'Research confirms incitmeden works on most dogs, especially to interrupt or prevent attacks before they escalate. No device can guarantee stopping a dog already in full attack mode. Whether you\'re a courier on a late delivery or a child walking home alone from school, carrying incitmeden is always safer than going without in dog-risk areas.',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -288,7 +288,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'अगला',
     welcomeStart: 'शुरू करें',
     welcomeSkip: 'छोड़ें',
-    effectivenessNote: 'शोध पुष्टि करता है कि incitmeden अधिकांश कुत्तों पर काम करता है। एक छोटा अनुपात — लगभग 10–20 में से 1 — आमतौर पर सुनवाई हानि के कारण प्रतिक्रिया नहीं देता। फिर भी, कुत्ते-जोखिम वाले क्षेत्रों में incitmeden के साथ चलना हमेशा बेहतर है।',
+    effectivenessNote: 'शोध पुष्टि करता है कि incitmeden अधिकांश कुत्तों पर काम करता है, खासकर हमलों को बढ़ने से पहले रोकने या टालने में। कोई भी उपकरण पूरी तरह हमलावर मोड में आए कुत्ते को रोकने की गारंटी नहीं दे सकता। चाहे आप देर से डिलीवरी करने वाले हों या स्कूल से अकेले घर लौटता बच्चा — कुत्तों के खतरे वाले इलाकों में incitmeden के साथ चलना हमेशा बिना साथ चलने से ज़्यादा सुरक्षित है।',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -354,7 +354,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'اگلا',
     welcomeStart: 'شروع کریں',
     welcomeSkip: 'چھوڑیں',
-    effectivenessNote: 'تحقیق تصدیق کرتی ہے کہ incitmeden زیادہ تر کتوں پر کام کرتا ہے۔ ایک چھوٹی تعداد — تقریباً 10–20 میں سے 1 — عام طور پر سماعت کی کمی کی وجہ سے ردعمل نہیں دیتی۔ بہرحال، کتوں کے خطرے والے علاقوں میں incitmeden کے ساتھ چلنا ہمیشہ بہتر ہے۔',
+    effectivenessNote: 'تحقیق تصدیق کرتی ہے کہ incitmeden زیادہ تر کتوں پر کام کرتا ہے، خاص طور پر حملوں کو بڑھنے سے پہلے روکنے میں۔ کوئی بھی آلہ مکمل حملہ آور موڈ میں آئے کتے کو روکنے کی ضمانت نہیں دے سکتا۔ چاہے آپ دیر سے ڈیلیوری کرنے والے ہوں یا اسکول سے اکیلے گھر جانے والا بچہ — کتوں کے خطرے والے علاقوں میں incitmeden کے ساتھ چلنا ہمیشہ بغیر ساتھ چلنے سے زیادہ محفوظ ہے۔',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -420,7 +420,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'بعدی',
     welcomeStart: 'شروع کن',
     welcomeSkip: 'رد کردن',
-    effectivenessNote: 'تحقیقات تأیید می‌کند که incitmeden روی بیشتر سگ‌ها مؤثر است. تعداد کمی — حدود ۱ از ۱۰ تا ۲۰ — معمولاً به دلیل کاهش شنوایی واکنش نشان نمی‌دهند. در هر صورت، حمل incitmeden در مناطق پرخطر همیشه از نبود آن ایمن‌تر است.',
+    effectivenessNote: 'تحقیقات تأیید می‌کند که incitmeden روی بیشتر سگ‌ها مؤثر است، به‌خصوص برای متوقف کردن یا پیشگیری از حمله پیش از تشدید آن. هیچ دستگاهی نمی‌تواند تضمین کند که سگی که کاملاً در حالت حمله است را متوقف کند. چه شما پیک تحویلی دیرهنگام باشید یا کودکی که تنها از مدرسه به خانه برمی‌گردد — همراه داشتن incitmeden در مناطق پرخطر سگ همیشه از نداشتن آن ایمن‌تر است.',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -486,7 +486,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'İleri',
     welcomeStart: 'Başla',
     welcomeSkip: 'Geç',
-    effectivenessNote: 'Araştırmalar incitmeden\'un çoğu köpek üzerinde etkili olduğunu doğruluyor. Küçük bir azınlık — yaklaşık 10–20\'de 1 — genellikle işitme kaybı nedeniyle tepki vermez. Her durumda, köpek riski olan bölgelerde incitmeden ile dolaşmak her zaman daha güvenlidir.',
+    effectivenessNote: 'Araştırmalar incitmeden\'un çoğu köpek üzerinde etkili olduğunu, özellikle saldırıları büyümeden önce durdurmada veya önlemede etkili olduğunu doğruluyor. Hiçbir cihaz tamamen saldırı moduna geçmiş bir köpeği durdurmayı garanti edemez. İster geç saatte teslimat yapan bir kurye olun, ister okuldan yalnız eve dönen bir çocuk — köpek riski olan bölgelerde incitmeden ile dolaşmak her zaman onsuz dolaşmaktan daha güvenlidir.',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -552,7 +552,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Напред',
     welcomeStart: 'Започни',
     welcomeSkip: 'Пропусни',
-    effectivenessNote: 'Изследванията потвърждават, че incitmeden работи при повечето кучета. Малко малцинство — приблизително 1 от 10–20 — обикновено не реагира поради загуба на слух. Във всеки случай, носенето на incitmeden в рискови зони е винаги по-безопасно.',
+    effectivenessNote: 'Изследванията потвърждават, че incitmeden работи при повечето кучета, особено за прекъсване или предотвратяване на атаки, преди да ескалират. Нито едно устройство не може да гарантира спиране на куче, което вече е в пълен режим на атака. Независимо дали сте куриер на късна доставка или дете, прибиращо се само от училище — носенето на incitmeden в рискови зони е винаги по-безопасно, отколкото без него.',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -618,7 +618,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Următor',
     welcomeStart: 'Începe',
     welcomeSkip: 'Sari peste',
-    effectivenessNote: 'Cercetările confirmă că incitmeden funcționează la majoritatea câinilor. O mică parte — aproximativ 1 din 10–20 — poate să nu reacționeze, de obicei din cauza pierderii auzului. Oricum, purtarea incitmeden în zone cu risc este întotdeauna mai sigură.',
+    effectivenessNote: 'Cercetările confirmă că incitmeden funcționează la majoritatea câinilor, în special pentru a întrerupe sau preveni atacurile înainte ca acestea să escaladeze. Niciun dispozitiv nu poate garanta oprirea unui câine aflat deja în mod de atac complet. Fie că ești curier la o livrare târzie, fie un copil care merge singur acasă de la școală — a purta incitmeden în zonele cu risc de câini este întotdeauna mai sigur decât fără el.',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -684,7 +684,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Lanjut',
     welcomeStart: 'Mulai',
     welcomeSkip: 'Lewati',
-    effectivenessNote: 'Penelitian mengkonfirmasi incitmeden efektif pada sebagian besar anjing. Sebagian kecil — sekitar 1 dari 10–20 — mungkin tidak bereaksi, biasanya karena gangguan pendengaran. Bagaimanapun, membawa incitmeden selalu lebih aman daripada tanpanya di area berisiko.',
+    effectivenessNote: 'Penelitian mengonfirmasi bahwa incitmeden bekerja pada sebagian besar anjing, terutama untuk menghentikan atau mencegah serangan sebelum meningkat. Tidak ada perangkat yang bisa menjamin menghentikan anjing yang sudah dalam mode menyerang penuh. Baik Anda kurir yang mengantar larut malam atau anak yang pulang sendirian dari sekolah — membawa incitmeden di area berisiko anjing selalu lebih aman daripada tanpanya.',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -750,7 +750,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'التالي',
     welcomeStart: 'ابدأ الآن',
     welcomeSkip: 'تخطي',
-    effectivenessNote: 'تؤكد الأبحاث أن incitmeden يعمل مع معظم الكلاب. نسبة صغيرة — حوالي 1 من 10–20 — قد لا تستجيب، عادةً بسبب فقدان السمع. في كل الأحوال، حمل incitmeden أكثر أماناً دائماً من المشي بدونه في المناطق الخطرة.',
+    effectivenessNote: 'تؤكد الأبحاث أن incitmeden يعمل مع معظم الكلاب، خاصة لوقف أو منع الهجمات قبل تصاعدها. لا يمكن لأي جهاز أن يضمن إيقاف كلب في وضع الهجوم الكامل بالفعل. سواء كنت عامل توصيل في وقت متأخر أو طفلاً يعود وحيدًا من المدرسة — حمل incitmeden في المناطق ذات خطر الكلاب أكثر أمانًا دائمًا من عدم حمله.',
   },
   es: {
     subtitle: 'Repelente de Perros de Alta Frecuencia',
@@ -816,7 +816,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Siguiente',
     welcomeStart: 'Empezar',
     welcomeSkip: 'Omitir',
-    effectivenessNote: 'Las investigaciones confirman que incitmeden funciona con la mayoría de los perros. Una pequeña minoría — aproximadamente 1 de cada 10–20 — puede no responder, normalmente por pérdida auditiva. En cualquier caso, llevar incitmeden siempre es más seguro que no llevarlo en zonas de riesgo de perros.',
+    effectivenessNote: 'Las investigaciones confirman que incitmeden funciona en la mayoría de los perros, especialmente para interrumpir o prevenir ataques antes de que se agraven. Ningún dispositivo puede garantizar detener a un perro que ya está en modo de ataque total. Ya seas repartidor en una entrega nocturna o un niño que vuelve solo del colegio, llevar incitmeden en zonas de riesgo canino siempre es más seguro que no llevarlo.',
   },
   pt: {
     subtitle: 'Repelente de Cães de Alta Frequência',
@@ -882,7 +882,7 @@ export const translations: Record<Lang, Translations> = {
     welcomeNext: 'Próximo',
     welcomeStart: 'Começar',
     welcomeSkip: 'Pular',
-    effectivenessNote: 'Pesquisas confirmam que o incitmeden funciona na maioria dos cães. Uma pequena minoria — cerca de 1 em cada 10–20 — pode não reagir, geralmente devido à perda auditiva. De qualquer forma, levar o incitmeden é sempre mais seguro do que não levar em áreas de risco.',
+    effectivenessNote: 'Pesquisas confirmam que o incitmeden funciona na maioria dos cães, especialmente para interromper ou prevenir ataques antes que se agravem. Nenhum dispositivo pode garantir deter um cão que já está em modo de ataque total. Seja você um entregador numa entrega tardia ou uma criança voltando sozinha da escola, levar o incitmeden em áreas de risco canino é sempre mais seguro do que não levar.',
   },
 };
 
