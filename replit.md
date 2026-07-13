@@ -35,6 +35,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 ## User preferences
 
 - Fiks alltid ting selv direkte i koden (build mode) — bruk aldri task-agenter/prosjekt-tasks-køen for oppfølgingsarbeid. Brukeren opplevde task-agent-køen som for treg og vil ha alt løst direkte i denne sesjonen.
+- Svar alltid på norsk i chatten. All tekst brukeren ser fra agenten skal være på norsk.
 
 ## Gotchas
 
