@@ -1,0 +1,27 @@
+kind = "video"
+previewPath = "/marketing-video-tr/"
+title = "incitmeden — Tanıtım Videosu"
+version = "1.0.0"
+id = "artifacts/marketing-video-tr"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/marketing-video-tr/" ]
+localPort = 22696
+
+[services.development]
+run = "pnpm --filter @workspace/marketing-video-tr run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/marketing-video-tr", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/marketing-video-tr/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22696"
+BASE_PATH = "/marketing-video-tr/"

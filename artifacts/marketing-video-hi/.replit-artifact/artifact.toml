@@ -1,0 +1,27 @@
+kind = "video"
+previewPath = "/marketing-video-hi/"
+title = "incitmeden — डेमो वीडियो"
+version = "1.0.0"
+id = "artifacts/marketing-video-hi"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/marketing-video-hi/" ]
+localPort = 24786
+
+[services.development]
+run = "pnpm --filter @workspace/marketing-video-hi run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/marketing-video-hi", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/marketing-video-hi/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24786"
+BASE_PATH = "/marketing-video-hi/"
