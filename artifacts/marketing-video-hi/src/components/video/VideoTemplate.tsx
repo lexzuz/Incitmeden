@@ -13,7 +13,7 @@ export const SCENE_DURATIONS = {
   problem: 5000,
   solution: 4500,
   autoDetect: 6000,
-  payoff: 6500,
+  payoff: 8500,
   safety: 5000,
   brand: 5000,
 };
