@@ -20,6 +20,24 @@ export const ScenePayoff = () => {
     };
   }, []);
 
+  // Some browsers/embedding contexts ignore the `autoPlay` HTML attribute
+  // (e.g. autoplay permissions policy inside an iframe). Explicitly setting
+  // `muted` on the element and calling `.play()` imperatively is far more
+  // reliable than relying on the attribute alone.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = true;
+    el.play().catch(() => {
+      // If still blocked, retry once the tab/frame gains any interaction.
+      const retry = () => {
+        el.play().catch(() => {});
+        window.removeEventListener('pointerdown', retry);
+      };
+      window.addEventListener('pointerdown', retry, { once: true });
+    });
+  }, []);
+
   return (
     <motion.div
       className="absolute inset-0 flex items-center justify-center bg-slate-950 overflow-hidden"
