@@ -70,7 +70,7 @@ function makeMockAudioContext() {
     destination: {},
     resume: vi.fn(async () => { _state = 'running'; }),
     close: vi.fn(async () => { _state = 'closed'; }),
-    createAnalyser: vi.fn(() => makeMockAnalyser()),
+    createAnalyser: vi.fn(() => analyser),
     createMediaStreamSource: vi.fn(() => source),
     createGain: vi.fn(() => makeMockGain()),
     createOscillator: vi.fn(() => makeMockOscillator(repellerOscillators)),
@@ -165,7 +165,20 @@ describe('mic deny → re-grant recovery (task #57)', () => {
     expect(detector.result.current.state).toBe('listening');
 
     // --- Step 3: a bark is detected, triggering startEmitting() ---
-    await pumpFrames(8); // FRAMES_TO_CONFIRM = 6; a few extra frames for margin
+    // The room is quiet for the ~1 s calibration window the detector uses to
+    // learn the ambient noise floor, then a bark starts — mirroring a real
+    // dog bark starting from relative quiet rather than constant loud audio
+    // from frame one (which the detector would correctly treat as ambient,
+    // e.g. a TV already playing, not a bark).
+    let frame = 0;
+    detectorAnalyser.getByteFrequencyData = vi.fn((arr: Uint8Array) => {
+      arr.fill(0);
+      frame++;
+      if (frame > 60) {
+        for (let i = 23; i <= 69; i++) arr[i] = 200;
+      }
+    });
+    await pumpFrames(70); // 60 calibration frames + FRAMES_TO_CONFIRM(6) + margin
 
     expect(detector.result.current.state).toBe('detected');
     expect(repeller.result.current.isActive).toBe(true);

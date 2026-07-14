@@ -26,6 +26,27 @@ const BARK_RATIO_MIN = 1.7;
 // Require more sustained frames to avoid single-word speech triggering.
 const FRAMES_TO_CONFIRM = 6; // ~100 ms at 60 fps
 
+// A bark is a sudden spike against whatever is currently ambient — TV, traffic,
+// music playing continuously in the room. The ratio/threshold checks above
+// catch bass-heavy sounds, but a loud TV scene (dialogue, effects) sits in the
+// same 500–1500 Hz band as a bark and can stay elevated for many seconds, so a
+// static threshold alone eventually gets triggered by it. Tracking a slow
+// adaptive noise floor and requiring the bark band to spike well above it
+// means sound that has already been loud for a while (TV in another part of
+// the room) stops re-triggering once the floor catches up, while a genuine
+// bark — a sharp onset from relative quiet — still spikes far above the floor.
+const NOISE_FLOOR_SPIKE_RATIO = 2.2;
+// Time constant for the floor to adapt to sustained ambient sound (~4 s at 60 fps).
+const NOISE_FLOOR_ADAPT_RATE = 0.008;
+
+// Whatever is already playing (TV, traffic) when the detector starts must be
+// captured as the floor immediately, not learned gradually — otherwise a TV
+// that's already on when "start listening" is tapped gets judged against a
+// floor of ~0 for the first several seconds and triggers instantly. During
+// this short calibration window we track the loudest ambient level seen and
+// never treat it as a bark.
+const CALIBRATION_FRAMES = 60; // ~1 s at 60 fps
+
 export function useBarkDetector({
   onBarkDetected,
   onSilence,
@@ -42,6 +63,10 @@ export function useBarkDetector({
   const silenceTimer     = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isBarkingRef     = useRef(false);
   const consecutiveRef   = useRef(0);
+  // Slow-moving ambient level for the bark band — lets a real bark be judged
+  // relative to whatever background sound (TV, traffic) is already present.
+  const noiseFloorRef    = useRef(0);
+  const calibrationFramesLeftRef = useRef(CALIBRATION_FRAMES);
   // Keep a live ref so the detect loop picks up changes without restart
   const silenceDelayRef  = useRef(silenceDelay);
   useEffect(() => { silenceDelayRef.current = silenceDelay; }, [silenceDelay]);
@@ -101,6 +126,8 @@ export function useBarkDetector({
     analyserRef.current = null;
     isBarkingRef.current = false;
     consecutiveRef.current = 0;
+    noiseFloorRef.current = 0;
+    calibrationFramesLeftRef.current = CALIBRATION_FRAMES;
     reacquiringRef.current = false;
     setMicLevel(0);
   }, [detachTrackListeners]);
@@ -221,7 +248,24 @@ export function useBarkDetector({
         // Normalized level for UI (0–1)
         setMicLevel(Math.min(1, avg / 180));
 
-        if (avg >= threshold && barkRatio >= BARK_RATIO_MIN) {
+        // Whatever is already playing when we start listening (TV, traffic)
+        // must be captured as the floor immediately rather than learned over
+        // several seconds — otherwise it gets judged against a floor of ~0
+        // for the first moments and triggers instantly. During this brief
+        // window we only calibrate; we never treat it as a bark.
+        if (calibrationFramesLeftRef.current > 0) {
+          noiseFloorRef.current = Math.max(noiseFloorRef.current, avg);
+          calibrationFramesLeftRef.current--;
+          rafRef.current = requestAnimationFrame(detect);
+          return;
+        }
+
+        // Bark must stand out above whatever's already ambient, not just be
+        // loud in absolute terms — otherwise a TV/speaker playing continuously
+        // nearby eventually counts as "loud" on its own.
+        const isSpike = avg >= noiseFloorRef.current * NOISE_FLOOR_SPIKE_RATIO;
+
+        if (avg >= threshold && barkRatio >= BARK_RATIO_MIN && isSpike) {
           consecutiveRef.current++;
 
           if (consecutiveRef.current >= FRAMES_TO_CONFIRM && !isBarkingRef.current) {
@@ -242,6 +286,13 @@ export function useBarkDetector({
           }, silenceDelayRef.current);
         } else {
           consecutiveRef.current = Math.max(0, consecutiveRef.current - 1);
+        }
+
+        // Let the floor drift slowly toward the current level, but only while
+        // we're not actively counting a potential bark — otherwise the bark
+        // itself would drag the floor up and mask its own spike.
+        if (consecutiveRef.current === 0) {
+          noiseFloorRef.current += (avg - noiseFloorRef.current) * NOISE_FLOOR_ADAPT_RATE;
         }
 
         rafRef.current = requestAnimationFrame(detect);
