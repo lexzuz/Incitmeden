@@ -72,6 +72,7 @@ export const ScenePayoff = () => {
           ref={videoRef}
           src={`${import.meta.env.BASE_URL}videos/dog_deterrent.mp4`}
           className="absolute inset-0 w-full h-full object-cover opacity-90"
+          autoPlay
           muted
           playsInline
           preload="auto"
