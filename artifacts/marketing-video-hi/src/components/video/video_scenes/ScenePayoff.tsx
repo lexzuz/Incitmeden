@@ -20,22 +20,42 @@ export const ScenePayoff = () => {
     };
   }, []);
 
-  // Some browsers/embedding contexts ignore the `autoPlay` HTML attribute
-  // (e.g. autoplay permissions policy inside an iframe). Explicitly setting
-  // `muted` on the element and calling `.play()` imperatively is far more
-  // reliable than relying on the attribute alone.
+  // React applies the JSX `muted` prop as an attribute, but browsers key
+  // autoplay eligibility off the live DOM *property*, which can lag behind
+  // on first paint -- the native `autoPlay` attribute then fires its own
+  // play attempt before React has caught up, gets blocked as "unmuted
+  // autoplay", and some browsers latch that failure so later calls also
+  // need a gesture. Fix: never rely on the `autoPlay` attribute, set the
+  // `muted` property ourselves before calling `.play()`, and retry on
+  // every plausible readiness signal plus the first interaction.
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
     el.muted = true;
-    el.play().catch(() => {
-      // If still blocked, retry once the tab/frame gains any interaction.
-      const retry = () => {
-        el.play().catch(() => {});
-        window.removeEventListener('pointerdown', retry);
-      };
-      window.addEventListener('pointerdown', retry, { once: true });
-    });
+    el.defaultMuted = true;
+
+    let cancelled = false;
+    const tryPlay = () => {
+      if (cancelled) return;
+      el.muted = true;
+      el.play().catch(() => {});
+    };
+
+    tryPlay();
+    el.addEventListener('loadedmetadata', tryPlay);
+    el.addEventListener('canplay', tryPlay);
+
+    const retryOnInteraction = () => tryPlay();
+    window.addEventListener('pointerdown', retryOnInteraction);
+    window.addEventListener('touchstart', retryOnInteraction);
+
+    return () => {
+      cancelled = true;
+      el.removeEventListener('loadedmetadata', tryPlay);
+      el.removeEventListener('canplay', tryPlay);
+      window.removeEventListener('pointerdown', retryOnInteraction);
+      window.removeEventListener('touchstart', retryOnInteraction);
+    };
   }, []);
 
   return (
@@ -52,9 +72,9 @@ export const ScenePayoff = () => {
           ref={videoRef}
           src={`${import.meta.env.BASE_URL}videos/dog_deterrent.mp4`}
           className="absolute inset-0 w-full h-full object-cover opacity-90"
-          autoPlay
           muted
           playsInline
+          preload="auto"
         />
         {/* Subtle gradient overlay to ensure text legibility */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
