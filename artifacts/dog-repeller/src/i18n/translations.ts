@@ -1,3 +1,5 @@
+import { safeStorage } from '../utils/safeStorage';
+
 export type Lang =
   | 'no' | 'en' | 'hi' | 'ur' | 'fa'
   | 'tr' | 'bg' | 'ro' | 'id' | 'ar'
@@ -917,7 +919,7 @@ const BROWSER_LANG_MAP: Record<string, Lang> = {
 };
 
 export function detectLang(): Lang {
-  const saved = localStorage.getItem('hundstopp_lang') as Lang | null;
+  const saved = safeStorage.getItem('hundstopp_lang') as Lang | null;
   if (saved && translations[saved]) return saved;
 
   const browser = navigator.language?.toLowerCase() ?? '';
@@ -926,5 +928,5 @@ export function detectLang(): Lang {
 }
 
 export function saveLang(lang: Lang) {
-  localStorage.setItem('hundstopp_lang', lang);
+  safeStorage.setItem('hundstopp_lang', lang);
 }

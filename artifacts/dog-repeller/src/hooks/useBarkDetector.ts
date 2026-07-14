@@ -268,7 +268,7 @@ export function useBarkDetector({
   // terminal state already used elsewhere for unrecoverable mic/audio failures)
   // instead of hanging silently.
   useEffect(() => {
-    const interval = setInterval(async () => {
+    const tryResume = async () => {
       const s = stateRef.current;
       if (s !== 'listening' && s !== 'detected') return;
       const ctx = audioCtxRef.current;
@@ -281,9 +281,26 @@ export function useBarkDetector({
       if (ctx.state === 'suspended') {
         try { await ctx.resume(); } catch {}
       }
-    }, 10_000);
+    };
 
-    return () => clearInterval(interval);
+    const interval = setInterval(tryResume, 10_000);
+
+    // Some browsers only allow `resume()` to succeed from within a real user
+    // gesture — the interval above alone can silently fail to recover a
+    // suspended context. Retrying on the next tap/touch and on tab-foreground
+    // (both count as, or closely follow, a user gesture) catches the case
+    // that matters most: someone picking their phone back up mid dog-attack.
+    document.addEventListener('pointerdown', tryResume);
+    document.addEventListener('touchstart', tryResume);
+    const onVisible = () => { if (document.visibilityState === 'visible') tryResume(); };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('pointerdown', tryResume);
+      document.removeEventListener('touchstart', tryResume);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [cleanup]);
 
   // Stop if component unmounts

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Download, Share, X } from 'lucide-react';
+import { isIOS } from '@/utils/detectBrowser';
+import { safeStorage } from '@/utils/safeStorage';
 
 interface InstallPromptStrings {
   installPromptTitle: string;
@@ -13,14 +15,6 @@ interface InstallPromptProps {
   strings: InstallPromptStrings;
   isRTL?: boolean;
   hasUsedRepeller?: boolean;
-}
-
-// Detect iOS (iPhone/iPad) — these can't use beforeinstallprompt
-function isIOS(): boolean {
-  return (
-    /iphone|ipad|ipod/i.test(navigator.userAgent) &&
-    !(window as Window & { MSStream?: unknown }).MSStream
-  );
 }
 
 // Detect if already running as an installed PWA
@@ -52,23 +46,21 @@ function setCookieDismissed(): void {
 }
 
 export function isDismissed(): boolean {
-  try {
-    const raw = localStorage.getItem(DISMISSED_KEY);
-    if (raw) {
-      const ts = Number(raw);
-      if (Number.isFinite(ts) && ts > 1_000_000_000_000) {
-        // Timestamp format — check 30-day expiry
-        if (Date.now() - ts < THIRTY_DAYS_MS) return true;
-        localStorage.removeItem(DISMISSED_KEY); // expired
-        return getCookieDismissed();
-      }
-      // Legacy '1' value — migrate to timestamp so it expires 30 days from now
-      if (raw === '1') {
-        localStorage.setItem(DISMISSED_KEY, String(Date.now()));
-        return true;
-      }
+  const raw = safeStorage.getItem(DISMISSED_KEY);
+  if (raw) {
+    const ts = Number(raw);
+    if (Number.isFinite(ts) && ts > 1_000_000_000_000) {
+      // Timestamp format — check 30-day expiry
+      if (Date.now() - ts < THIRTY_DAYS_MS) return true;
+      safeStorage.removeItem(DISMISSED_KEY); // expired
+      return getCookieDismissed();
     }
-  } catch {}
+    // Legacy '1' value — migrate to timestamp so it expires 30 days from now
+    if (raw === '1') {
+      safeStorage.setItem(DISMISSED_KEY, String(Date.now()));
+      return true;
+    }
+  }
   return getCookieDismissed();
 }
 
@@ -126,7 +118,7 @@ export default function InstallPrompt({ strings, isRTL, hasUsedRepeller }: Insta
 
   const handleDismiss = () => {
     setDismissed(true);
-    try { localStorage.setItem(DISMISSED_KEY, String(Date.now())); } catch {}
+    safeStorage.setItem(DISMISSED_KEY, String(Date.now()));
     setCookieDismissed();
   };
 

@@ -1,4 +1,5 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
+import { safeStorage } from '../utils/safeStorage';
 
 export type SoundMode = 'continuous' | 'pulse' | 'wildlife';
 
@@ -9,19 +10,15 @@ const STORAGE_KEYS = {
 } as const;
 
 function loadNumber(key: string, fallback: number): number {
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return fallback;
-    const n = Number(raw);
-    return Number.isFinite(n) ? n : fallback;
-  } catch { return fallback; }
+  const raw = safeStorage.getItem(key);
+  if (raw === null) return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
 }
 
 function loadMode(): SoundMode {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.mode);
-    if (raw === 'continuous' || raw === 'pulse' || raw === 'wildlife') return raw;
-  } catch {}
+  const raw = safeStorage.getItem(STORAGE_KEYS.mode);
+  if (raw === 'continuous' || raw === 'pulse' || raw === 'wildlife') return raw;
   return 'continuous';
 }
 
@@ -210,13 +207,13 @@ export function useAudioRepeller() {
 
   // Persist settings to localStorage
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEYS.frequency, String(frequency)); } catch {}
+    safeStorage.setItem(STORAGE_KEYS.frequency, String(frequency));
   }, [frequency]);
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEYS.volume, String(volume)); } catch {}
+    safeStorage.setItem(STORAGE_KEYS.volume, String(volume));
   }, [volume]);
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEYS.mode, mode); } catch {}
+    safeStorage.setItem(STORAGE_KEYS.mode, mode);
   }, [mode]);
 
   // Update oscillator frequency smoothly during active playback

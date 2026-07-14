@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { safeStorage } from '../utils/safeStorage';
 
 const STORAGE_KEY = 'hundstopp_welcomed';
 
 export function hasSeenWelcome(): boolean {
-  try { return localStorage.getItem(STORAGE_KEY) === '1'; } catch { return false; }
+  return safeStorage.getItem(STORAGE_KEY) === '1';
 }
 
 interface Step {
@@ -64,7 +65,7 @@ export default function WelcomeModal({ onDone, isRTL = false, steps, labelNext, 
   }, []);
 
   const finish = () => {
-    try { localStorage.setItem(STORAGE_KEY, '1'); } catch {}
+    safeStorage.setItem(STORAGE_KEY, '1');
     onDone();
   };
 

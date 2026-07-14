@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { safeStorage } from '../utils/safeStorage';
 
 export const PREMIUM_EXPIRY_KEY = 'hundstopp_premium_expiry';
 export const AD_GRACE_KEY       = 'hundstopp_ad_grace';
@@ -9,37 +10,29 @@ const TWO_YEARS_MS              = 2 * 365 * 24 * 60 * 60 * 1000;
 // Helpers — safe synchronous reads used in lazy initialisers
 // ---------------------------------------------------------------------------
 export function readIsPremium(): boolean {
-  try {
-    const raw = localStorage.getItem(PREMIUM_EXPIRY_KEY);
-    if (!raw) return false;
-    return Date.now() < Number(raw);
-  } catch { return false; }
+  const raw = safeStorage.getItem(PREMIUM_EXPIRY_KEY);
+  if (!raw) return false;
+  return Date.now() < Number(raw);
 }
 
 export function readIsWithinAdGrace(): boolean {
-  try {
-    const raw = localStorage.getItem(AD_GRACE_KEY);
-    if (!raw) return false;
-    return Date.now() - Number(raw) < AD_GRACE_MS;
-  } catch { return false; }
+  const raw = safeStorage.getItem(AD_GRACE_KEY);
+  if (!raw) return false;
+  return Date.now() - Number(raw) < AD_GRACE_MS;
 }
 
 /** True when the user previously watched an ad but the 24 h grace has since expired. */
 export function readAdGraceExpired(): boolean {
-  try {
-    const raw = localStorage.getItem(AD_GRACE_KEY);
-    if (!raw) return false;
-    return Date.now() - Number(raw) >= AD_GRACE_MS;
-  } catch { return false; }
+  const raw = safeStorage.getItem(AD_GRACE_KEY);
+  if (!raw) return false;
+  return Date.now() - Number(raw) >= AD_GRACE_MS;
 }
 
 function computeAdGraceSeconds(): number {
-  try {
-    const raw = localStorage.getItem(AD_GRACE_KEY);
-    if (!raw) return 0;
-    const ms = AD_GRACE_MS - (Date.now() - Number(raw));
-    return ms > 0 ? Math.ceil(ms / 1000) : 0;
-  } catch { return 0; }
+  const raw = safeStorage.getItem(AD_GRACE_KEY);
+  if (!raw) return 0;
+  const ms = AD_GRACE_MS - (Date.now() - Number(raw));
+  return ms > 0 ? Math.ceil(ms / 1000) : 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -65,12 +58,10 @@ export function usePremium() {
   }, []);
 
   function computeDaysRemaining(): number {
-    try {
-      const raw = localStorage.getItem(PREMIUM_EXPIRY_KEY);
-      if (!raw) return 0;
-      const ms = Number(raw) - Date.now();
-      return ms > 0 ? Math.ceil(ms / (24 * 60 * 60 * 1000)) : 0;
-    } catch { return 0; }
+    const raw = safeStorage.getItem(PREMIUM_EXPIRY_KEY);
+    if (!raw) return 0;
+    const ms = Number(raw) - Date.now();
+    return ms > 0 ? Math.ceil(ms / (24 * 60 * 60 * 1000)) : 0;
   }
 
   const [daysRemaining, setDaysRemaining] = useState<number>(computeDaysRemaining);
@@ -86,7 +77,7 @@ export function usePremium() {
 
   const activatePremium = useCallback(() => {
     const expiry = Date.now() + TWO_YEARS_MS;
-    try { localStorage.setItem(PREMIUM_EXPIRY_KEY, String(expiry)); } catch {}
+    safeStorage.setItem(PREMIUM_EXPIRY_KEY, String(expiry));
     setIsPremium(true);
     setDaysRemaining(computeDaysRemaining());
   }, []);

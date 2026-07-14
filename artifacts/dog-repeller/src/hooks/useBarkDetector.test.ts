@@ -227,9 +227,13 @@ describe('useBarkDetector AudioContext watchdog', () => {
     });
 
     expect(result.current.state).toBe('listening');
+    mockCtx.resume.mockClear();
 
     // Simulate the browser suspending the AudioContext when the page becomes hidden,
     // then the page becoming visible again (AudioContext stays suspended until resumed).
+    // Tab-foreground closely follows a real user gesture, so the detector retries
+    // resume() right away instead of waiting for the next 10 s watchdog tick —
+    // recovering as fast as possible mid dog-encounter.
     await act(async () => {
       (mockCtx as any).state = 'suspended';
       // Fire visibilitychange: hidden → visible
@@ -245,15 +249,20 @@ describe('useBarkDetector AudioContext watchdog', () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
 
+    // Resume must have been called immediately on tab-foreground, not delayed
+    // until the next watchdog tick.
+    expect(mockCtx.resume).toHaveBeenCalledTimes(1);
+    expect((mockCtx as any).state).toBe('running');
+
     mockCtx.resume.mockClear();
 
-    // Advance past one watchdog tick (10 s) — watchdog should resume the context
+    // The subsequent watchdog tick should be a no-op since the context has
+    // already recovered.
     await act(async () => {
       vi.advanceTimersByTime(10_100);
     });
 
-    // Watchdog must have called resume()
-    expect(mockCtx.resume).toHaveBeenCalledTimes(1);
+    expect(mockCtx.resume).not.toHaveBeenCalled();
 
     // Detector must still be in 'listening' state (not stopped or errored)
     expect(result.current.state).toBe('listening');

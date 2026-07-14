@@ -10,6 +10,7 @@ import AudioMeter from '../components/AudioMeter';
 import AdModal from '../components/AdModal';
 import InstallPrompt from '../components/InstallPrompt';
 import WelcomeModal, { hasSeenWelcome } from '../components/WelcomeModal';
+import { safeStorage } from '../utils/safeStorage';
 import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic, Star, CheckCircle, X } from 'lucide-react';
 
 // ---------------------------------------------------------------------------
@@ -29,25 +30,23 @@ const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
 /** Read a dismissal key that stores a Unix-ms timestamp. Returns false if missing or expired. */
 function readDismissed(key: string, expiryMs: number = THIRTY_DAYS_MS): boolean {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return false;
-    // Legacy boolean value — migrate to timestamp so it expires 30 days from now
-    if (raw === 'true') {
-      localStorage.setItem(key, String(Date.now()));
-      return true;
-    }
-    const ts = Number(raw);
-    if (!Number.isFinite(ts)) return false;
-    if (Date.now() - ts < THIRTY_DAYS_MS) return true;
-    localStorage.removeItem(key); // expired
-    return false;
-  } catch { return false; }
+  const raw = safeStorage.getItem(key);
+  if (!raw) return false;
+  // Legacy boolean value — migrate to timestamp so it expires 30 days from now
+  if (raw === 'true') {
+    safeStorage.setItem(key, String(Date.now()));
+    return true;
+  }
+  const ts = Number(raw);
+  if (!Number.isFinite(ts)) return false;
+  if (Date.now() - ts < expiryMs) return true;
+  safeStorage.removeItem(key); // expired
+  return false;
 }
 
 /** Write a dismissal timestamp for the given key. */
 function writeDismissed(key: string): void {
-  try { localStorage.setItem(key, String(Date.now())); } catch {}
+  safeStorage.setItem(key, String(Date.now()));
 }
 const LANGS = Object.keys(LANG_META) as Lang[];
 
@@ -120,7 +119,7 @@ export default function Home() {
   // ---------------------------------------------------------------------------
   const [pendingAutoActivation, setPendingAutoActivation] = useState<boolean>(() => {
     if (readIsPremium()) {
-      try { return localStorage.getItem(AUTO_DETECT_KEY) === 'true'; } catch { return false; }
+      return safeStorage.getItem(AUTO_DETECT_KEY) === 'true';
     }
     return readIsWithinAdGrace();
   });
@@ -148,17 +147,17 @@ export default function Home() {
   // The user consciously chose not to use auto-detect; we respect that.
   // The banner reappears naturally if mic access is granted (detectorState changes).
   const [micDeniedDismissed, setMicDeniedDismissed] = useState<boolean>(() => {
-    try { return localStorage.getItem(MIC_DENIED_DISMISSED_KEY) === 'true'; } catch { return false; }
+    return safeStorage.getItem(MIC_DENIED_DISMISSED_KEY) === 'true';
   });
 
   const handleDismissMicDenied = useCallback(() => {
     setMicDeniedDismissed(true);
-    try { localStorage.setItem(MIC_DENIED_DISMISSED_KEY, 'true'); } catch {}
+    safeStorage.setItem(MIC_DENIED_DISMISSED_KEY, 'true');
   }, []);
 
   const handleUndismissMicDenied = useCallback(() => {
     setMicDeniedDismissed(false);
-    try { localStorage.removeItem(MIC_DENIED_DISMISSED_KEY); } catch {}
+    safeStorage.removeItem(MIC_DENIED_DISMISSED_KEY);
   }, []);
 
   // Auto-clear the mic-denied dismissal whenever the user actually grants access —
@@ -166,7 +165,7 @@ export default function Home() {
   useEffect(() => {
     if (detectorState === 'listening' || detectorState === 'detected') {
       setMicDeniedDismissed(false);
-      try { localStorage.removeItem(MIC_DENIED_DISMISSED_KEY); } catch {}
+      safeStorage.removeItem(MIC_DENIED_DISMISSED_KEY);
     }
   }, [detectorState]);
 
@@ -175,7 +174,7 @@ export default function Home() {
   // Only premium users get persistent auto-detect saved to localStorage.
   const saveAutoDetectPref = useCallback((on: boolean) => {
     if (!isPremium) return;
-    try { localStorage.setItem(AUTO_DETECT_KEY, String(on)); } catch {}
+    safeStorage.setItem(AUTO_DETECT_KEY, String(on));
   }, [isPremium]);
 
   // ---------------------------------------------------------------------------
@@ -213,8 +212,8 @@ export default function Home() {
   // Called when ad timer ends or user taps Skip
   const handleAdComplete = useCallback(() => {
     setShowAdModal(false);
-    try { localStorage.setItem(AD_GRACE_KEY, String(Date.now())); } catch {}
-    try { localStorage.removeItem(AD_GRACE_EXPIRED_DISMISSED_KEY); } catch {}
+    safeStorage.setItem(AD_GRACE_KEY, String(Date.now()));
+    safeStorage.removeItem(AD_GRACE_EXPIRED_DISMISSED_KEY);
     refreshAdGrace();
     setAdGraceExpiredHint(false);
     setAdGraceExpiredDismissed(false);

@@ -15,9 +15,18 @@ export type BrowserProfile =
   | 'desktop-firefox'
   | 'desktop';
 
+// Detect iOS (iPhone/iPad). Excludes IE11's iOS-mimicking desktop mode,
+// which sets an iPhone-like UA but also exposes `window.MSStream`.
+export function isIOS(): boolean {
+  return (
+    /iphone|ipad|ipod/i.test(navigator.userAgent) &&
+    !(window as Window & { MSStream?: unknown }).MSStream
+  );
+}
+
 export function detectBrowser(): BrowserProfile {
   const ua = navigator.userAgent;
-  if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
+  if (isIOS()) return 'ios';
   if (/android/i.test(ua)) {
     if (/samsungbrowser/i.test(ua))           return 'android-samsung';
     if (/firefox/i.test(ua))                  return 'android-firefox';
