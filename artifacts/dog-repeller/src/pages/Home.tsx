@@ -24,6 +24,19 @@ const STRIPE_PAYMENT_URL = 'https://buy.stripe.com/REPLACE_WITH_YOUR_LINK';
 const AUTO_DETECT_KEY = 'repeller_autodetect';
 const MIC_DENIED_DISMISSED_KEY = 'repeller_mic_denied_dismissed';
 const AD_GRACE_EXPIRED_DISMISSED_KEY = 'repeller_ad_grace_expired_dismissed';
+const SENSITIVITY_KEY = 'repeller_sensitivity';
+
+type Sensitivity = 'low' | 'medium' | 'high';
+
+// threshold / spikeDelta per sensitivity level.
+// low  — loud outdoor environments (delivery on a busy street, garage, market)
+// medium — default, most everyday situations
+// high — phone in pocket or clothing, signal muffled, or quiet room
+const SENSITIVITY_PRESETS: Record<Sensitivity, { threshold: number; spikeDelta: number }> = {
+  low:    { threshold: 80, spikeDelta: 55 },
+  medium: { threshold: 60, spikeDelta: 40 },
+  high:   { threshold: 35, spikeDelta: 22 },
+};
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
@@ -58,6 +71,17 @@ export default function Home() {
   const { isPremium, daysRemaining, adGraceSecondsLeft, refreshAdGrace } = usePremium();
   const [hasUsedRepeller, setHasUsedRepeller] = useState(false);
   const langPickerRef = useRef<HTMLDivElement>(null);
+
+  const [sensitivity, setSensitivity] = useState<Sensitivity>(() => {
+    const saved = safeStorage.getItem(SENSITIVITY_KEY);
+    return (saved === 'low' || saved === 'medium' || saved === 'high') ? saved : 'medium';
+  });
+  const { threshold: detThreshold, spikeDelta: detSpikeDelta } = SENSITIVITY_PRESETS[sensitivity];
+
+  const handleSensitivity = (s: Sensitivity) => {
+    setSensitivity(s);
+    safeStorage.setItem(SENSITIVITY_KEY, s);
+  };
 
   // Close language picker on Escape or click-outside
   useEffect(() => {
@@ -105,7 +129,12 @@ export default function Home() {
   const handleSilence      = useCallback(() => { stopSound(); },    [stopSound]);
 
   const { state: detectorState, micLevel, startListening, stopListening } =
-    useBarkDetector({ onBarkDetected: handleBarkDetected, onSilence: handleSilence });
+    useBarkDetector({
+      onBarkDetected: handleBarkDetected,
+      onSilence: handleSilence,
+      threshold: detThreshold,
+      spikeDelta: detSpikeDelta,
+    });
 
   const isAutoOn = detectorState === 'listening' || detectorState === 'detected' || detectorState === 'requesting';
   // Toggle looks "on" when actually active OR when a preference is saved but awaiting mic gesture
@@ -170,6 +199,23 @@ export default function Home() {
   }, [detectorState]);
 
   useWakeLock(isActive || isAutoOn);
+
+  // ── Mic-too-weak detection ──────────────────────────────────────────────
+  // If the bark-band signal has been essentially silent for 15 s while the
+  // detector is listening, the phone is likely face-down or the mic is
+  // covered by a pocket/glove. Show a brief warning so the user knows to
+  // reposition the phone.
+  const lastStrongSignalRef = useRef<number>(Date.now());
+  const [micTooWeak, setMicTooWeak] = useState(false);
+  useEffect(() => {
+    if (!isAutoOn) { setMicTooWeak(false); return; }
+    if (micLevel > 0.02) {
+      lastStrongSignalRef.current = Date.now();
+      if (micTooWeak) setMicTooWeak(false);
+    } else if (Date.now() - lastStrongSignalRef.current > 15_000) {
+      setMicTooWeak(true);
+    }
+  }, [micLevel, isAutoOn, micTooWeak]);
 
   // Only premium users get persistent auto-detect saved to localStorage.
   const saveAutoDetectPref = useCallback((on: boolean) => {
@@ -492,6 +538,16 @@ export default function Home() {
             </div>
           )}
 
+          {/* Mic too weak — phone likely face-down or mic covered */}
+          {micTooWeak && isAutoOn && detectorState === 'listening' && (
+            <div className="mt-3 rounded-xl bg-amber-500/10 border border-amber-500/25 p-3 flex items-start gap-2">
+              <span className="text-amber-400 text-sm leading-none mt-0.5">📵</span>
+              <p className="text-[11px] text-amber-300/90 leading-relaxed font-medium">
+                {t.micTooWeak}
+              </p>
+            </div>
+          )}
+
           {/* Mic denied — offer to restore the tip after the user dismissed it */}
           {detectorState === 'denied' && micDeniedDismissed && (
             <button
@@ -547,6 +603,22 @@ export default function Home() {
 
         {/* Controls */}
         <div className="w-full space-y-6 bg-card/50 backdrop-blur-sm p-6 rounded-[24px] border border-border mb-6">
+
+          {/* Sensitivity */}
+          <div className="space-y-2">
+            <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground block">{t.sensitivity}</label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['low', 'medium', 'high'] as Sensitivity[]).map((s) => (
+                <button key={s} onClick={() => handleSensitivity(s)}
+                  className={`py-2 px-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 border
+                    ${sensitivity === s
+                      ? 'bg-primary text-primary-foreground border-primary shadow-[0_0_10px_rgba(255,183,3,0.2)]'
+                      : 'bg-card text-muted-foreground border-border hover:border-primary/40'}`}>
+                  {s === 'low' ? t.sensitivityLow : s === 'medium' ? t.sensitivityMedium : t.sensitivityHigh}
+                </button>
+              ))}
+            </div>
+          </div>
 
           {/* Mode */}
           <div className="space-y-2">

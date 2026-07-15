@@ -5,7 +5,8 @@ export type DetectorState = 'idle' | 'requesting' | 'listening' | 'detected' | '
 interface Options {
   onBarkDetected: () => void;
   onSilence: () => void;
-  threshold?: number;      // 0–255, energy level to count as bark
+  threshold?: number;      // 0–255, minimum bark-band energy to count as bark
+  spikeDelta?: number;     // how many units above the ambient noise floor a bark must spike
   silenceDelay?: number;   // ms of quiet before calling onSilence
 }
 
@@ -39,9 +40,19 @@ const FRAMES_TO_CONFIRM = 6; // ~100 ms at 60 fps
 // Additive rather than multiplicative: a ratio-based check breaks when the
 // floor itself is high (e.g. friends talking, moderate room noise) because
 // bark-band values are capped at 255, so e.g. floor=80 × ratio=2.2 = 176,
-// which a real bark may never reach. An absolute delta of 40 (out of 255)
-// scales correctly at any ambient level.
+// which a real bark may never reach. An absolute delta (out of 255) scales
+// correctly at any ambient level. Caller can override via the spikeDelta option
+// to tune sensitivity (higher = less sensitive, lower = more sensitive).
 const NOISE_FLOOR_SPIKE_DELTA = 40;
+
+// Wind noise is broadband and raises the 500–1500 Hz band and the 2–4 kHz band
+// roughly equally. A real dog bark concentrates energy in the fundamental range
+// (500–1500 Hz) with harmonics that roll off, so the bark band should still
+// dominate. Requiring bark energy to exceed 2–4 kHz energy by at least this
+// ratio filters gusts without hurting real bark detection.
+const WIND_BARK_HIGH_MIN_HZ  = 2000;
+const WIND_BARK_HIGH_MAX_HZ  = 4000;
+const WIND_BARK_RATIO_MIN    = 1.1;   // bark band must be ≥10 % stronger than 2-4 kHz band
 // Time constant for the floor to adapt to sustained ambient sound (~4 s at 60 fps).
 const NOISE_FLOOR_ADAPT_RATE = 0.008;
 
@@ -57,6 +68,7 @@ export function useBarkDetector({
   onBarkDetected,
   onSilence,
   threshold = 60,
+  spikeDelta = NOISE_FLOOR_SPIKE_DELTA,
   silenceDelay = 600000,
 }: Options) {
   const [state, setState] = useState<DetectorState>('idle');
@@ -230,6 +242,11 @@ export function useBarkDetector({
       const lowStart  = Math.max(0, Math.floor(LOW_MIN_HZ / hzPerBin));
       const lowEnd    = Math.min(binCount - 1, Math.floor(LOW_MAX_HZ / hzPerBin));
 
+      // High band bins (2000–4000 Hz) — wind filter reference band.
+      // Bark fundamentals roll off into this range; wind and white noise do not.
+      const highStart = Math.max(0, Math.floor(WIND_BARK_HIGH_MIN_HZ / hzPerBin));
+      const highEnd   = Math.min(binCount - 1, Math.floor(WIND_BARK_HIGH_MAX_HZ / hzPerBin));
+
       const data = new Uint8Array(binCount);
 
       setState('listening');
@@ -246,6 +263,11 @@ export function useBarkDetector({
         let lowSum = 0;
         for (let i = lowStart; i <= lowEnd; i++) lowSum += data[i];
         const lowAvg = lowSum / (lowEnd - lowStart + 1);
+
+        // Average energy in high band (2000–4000 Hz) — used for wind rejection
+        let highSum = 0;
+        for (let i = highStart; i <= highEnd; i++) highSum += data[i];
+        const highAvg = highSum / (highEnd - highStart + 1);
 
         // Bark ratio: mid band must dominate over low band.
         // Human speech and TV have strong bass; dog barks do not.
@@ -269,9 +291,14 @@ export function useBarkDetector({
         // Bark must stand out above whatever's already ambient, not just be
         // loud in absolute terms — otherwise a TV/speaker playing continuously
         // nearby eventually counts as "loud" on its own.
-        const isSpike = (avg - noiseFloorRef.current) >= NOISE_FLOOR_SPIKE_DELTA;
+        const isSpike = (avg - noiseFloorRef.current) >= spikeDelta;
 
-        if (avg >= threshold && barkRatio >= BARK_RATIO_MIN && isSpike) {
+        // Wind filter: a genuine bark concentrates in 500–1500 Hz and rolls off
+        // into 2–4 kHz. Wind and broadband outdoor noise raise both bands nearly
+        // equally, so the ratio drops below WIND_BARK_RATIO_MIN.
+        const isNotWind = avg / Math.max(highAvg, 1) >= WIND_BARK_RATIO_MIN;
+
+        if (avg >= threshold && barkRatio >= BARK_RATIO_MIN && isSpike && isNotWind) {
           consecutiveRef.current++;
 
           if (consecutiveRef.current >= FRAMES_TO_CONFIRM && !isBarkingRef.current) {

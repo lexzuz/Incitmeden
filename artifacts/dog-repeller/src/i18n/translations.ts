@@ -81,6 +81,13 @@ export interface Translations {
   installDismiss: string;
   iosInstallHint: string; // iOS manual instruction
   effectivenessNote: string; // Effectiveness disclaimer + safety tip
+  // Sensitivity selector for bark detector
+  sensitivity: string;
+  sensitivityLow: string;    // Low — noisy outdoor environments
+  sensitivityMedium: string; // Normal — default
+  sensitivityHigh: string;   // High — pocket use / quiet rooms
+  // Mic signal too weak warning
+  micTooWeak: string;
   // Welcome / onboarding modal (shown once on first launch)
   welcomeStep1Title: string;
   welcomeStep1Body: string;
@@ -159,6 +166,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'Kom i gang',
     welcomeSkip: 'Hopp over',
     effectivenessNote: 'Forskning bekrefter at incitmeden virker på de fleste hunder, særlig til å avbryte eller forebygge angrep før de eskalerer. Ingen enhet kan garantere å stoppe en hund som allerede er i full angrepsmodus. Enten du er bud på sen levering, eller barn er alene på skoleveien — det er alltid tryggere å ha incitmeden med enn uten, i hundefarlige områder.',
+    sensitivity: 'Følsomhet', sensitivityLow: 'Lav', sensitivityMedium: 'Normal', sensitivityHigh: 'Høy',
+    micTooWeak: 'Mikrofonsignalet er svakt — sjekk at mikrofonen ikke er tildekket',
   },
   en: {
     subtitle: 'High-Frequency Dog Repeller',
@@ -225,6 +234,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'Get started',
     welcomeSkip: 'Skip',
     effectivenessNote: 'Research confirms incitmeden works on most dogs, especially to interrupt or prevent attacks before they escalate. No device can guarantee stopping a dog already in full attack mode. Whether you\'re a courier on a late delivery or a child walking home alone from school, carrying incitmeden is always safer than going without in dog-risk areas.',
+    sensitivity: 'Sensitivity', sensitivityLow: 'Low', sensitivityMedium: 'Normal', sensitivityHigh: 'High',
+    micTooWeak: 'Mic signal is weak — check the microphone is not covered',
   },
   hi: {
     subtitle: 'उच्च-आवृत्ति कुत्ता भगाने वाला',
@@ -291,6 +302,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'शुरू करें',
     welcomeSkip: 'छोड़ें',
     effectivenessNote: 'शोध पुष्टि करता है कि incitmeden अधिकांश कुत्तों पर काम करता है, खासकर हमलों को बढ़ने से पहले रोकने या टालने में। कोई भी उपकरण पूरी तरह हमलावर मोड में आए कुत्ते को रोकने की गारंटी नहीं दे सकता। चाहे आप देर से डिलीवरी करने वाले हों या स्कूल से अकेले घर लौटता बच्चा — कुत्तों के खतरे वाले इलाकों में incitmeden के साथ चलना हमेशा बिना साथ चलने से ज़्यादा सुरक्षित है।',
+    sensitivity: 'संवेदनशीलता', sensitivityLow: 'कम', sensitivityMedium: 'सामान्य', sensitivityHigh: 'उच्च',
+    micTooWeak: 'माइक संकेत कमज़ोर है — जांचें कि माइक्रोफ़ोन ढका नहीं है',
   },
   ur: {
     subtitle: 'اعلی تعدد کتا بھگانے والا',
@@ -357,6 +370,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'شروع کریں',
     welcomeSkip: 'چھوڑیں',
     effectivenessNote: 'تحقیق تصدیق کرتی ہے کہ incitmeden زیادہ تر کتوں پر کام کرتا ہے، خاص طور پر حملوں کو بڑھنے سے پہلے روکنے میں۔ کوئی بھی آلہ مکمل حملہ آور موڈ میں آئے کتے کو روکنے کی ضمانت نہیں دے سکتا۔ چاہے آپ دیر سے ڈیلیوری کرنے والے ہوں یا اسکول سے اکیلے گھر جانے والا بچہ — کتوں کے خطرے والے علاقوں میں incitmeden کے ساتھ چلنا ہمیشہ بغیر ساتھ چلنے سے زیادہ محفوظ ہے۔',
+    sensitivity: 'حساسیت', sensitivityLow: 'کم', sensitivityMedium: 'معمولی', sensitivityHigh: 'زیادہ',
+    micTooWeak: 'مائکروفون سگنل کمزور ہے — یقینی بنائیں کہ مائکروفون ڈھکا نہیں',
   },
   fa: {
     subtitle: 'دفع‌کننده سگ با فرکانس بالا',
@@ -423,6 +438,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'شروع کن',
     welcomeSkip: 'رد کردن',
     effectivenessNote: 'تحقیقات تأیید می‌کند که incitmeden روی بیشتر سگ‌ها مؤثر است، به‌خصوص برای متوقف کردن یا پیشگیری از حمله پیش از تشدید آن. هیچ دستگاهی نمی‌تواند تضمین کند که سگی که کاملاً در حالت حمله است را متوقف کند. چه شما پیک تحویلی دیرهنگام باشید یا کودکی که تنها از مدرسه به خانه برمی‌گردد — همراه داشتن incitmeden در مناطق پرخطر سگ همیشه از نداشتن آن ایمن‌تر است.',
+    sensitivity: 'حساسیت', sensitivityLow: 'کم', sensitivityMedium: 'متوسط', sensitivityHigh: 'زیاد',
+    micTooWeak: 'سیگنال میکروفون ضعیف است — مطمئن شوید میکروفون پوشیده نیست',
   },
   tr: {
     subtitle: 'Yüksek Frekanslı Köpek Kovucu',
@@ -489,6 +506,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'Başla',
     welcomeSkip: 'Geç',
     effectivenessNote: 'Araştırmalar incitmeden\'un çoğu köpek üzerinde etkili olduğunu, özellikle saldırıları büyümeden önce durdurmada veya önlemede etkili olduğunu doğruluyor. Hiçbir cihaz tamamen saldırı moduna geçmiş bir köpeği durdurmayı garanti edemez. İster geç saatte teslimat yapan bir kurye olun, ister okuldan yalnız eve dönen bir çocuk — köpek riski olan bölgelerde incitmeden ile dolaşmak her zaman onsuz dolaşmaktan daha güvenlidir.',
+    sensitivity: 'Hassasiyet', sensitivityLow: 'Düşük', sensitivityMedium: 'Normal', sensitivityHigh: 'Yüksek',
+    micTooWeak: 'Mikrofon sinyali zayıf — mikrofonun kapalı olmadığını kontrol edin',
   },
   bg: {
     subtitle: 'Високочестотен прогонвач на кучета',
@@ -555,6 +574,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'Започни',
     welcomeSkip: 'Пропусни',
     effectivenessNote: 'Изследванията потвърждават, че incitmeden работи при повечето кучета, особено за прекъсване или предотвратяване на атаки, преди да ескалират. Нито едно устройство не може да гарантира спиране на куче, което вече е в пълен режим на атака. Независимо дали сте куриер на късна доставка или дете, прибиращо се само от училище — носенето на incitmeden в рискови зони е винаги по-безопасно, отколкото без него.',
+    sensitivity: 'Чувствителност', sensitivityLow: 'Ниска', sensitivityMedium: 'Нормална', sensitivityHigh: 'Висока',
+    micTooWeak: 'Сигналът на микрофона е слаб — проверете дали микрофонът не е покрит',
   },
   ro: {
     subtitle: 'Respingător de câini cu înaltă frecvență',
@@ -621,6 +642,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'Începe',
     welcomeSkip: 'Sari peste',
     effectivenessNote: 'Cercetările confirmă că incitmeden funcționează la majoritatea câinilor, în special pentru a întrerupe sau preveni atacurile înainte ca acestea să escaladeze. Niciun dispozitiv nu poate garanta oprirea unui câine aflat deja în mod de atac complet. Fie că ești curier la o livrare târzie, fie un copil care merge singur acasă de la școală — a purta incitmeden în zonele cu risc de câini este întotdeauna mai sigur decât fără el.',
+    sensitivity: 'Sensibilitate', sensitivityLow: 'Scăzută', sensitivityMedium: 'Normal', sensitivityHigh: 'Ridicată',
+    micTooWeak: 'Semnalul microfonului este slab — verificați dacă microfonul nu este acoperit',
   },
   id: {
     subtitle: 'Pengusir Anjing Frekuensi Tinggi',
@@ -687,6 +710,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'Mulai',
     welcomeSkip: 'Lewati',
     effectivenessNote: 'Penelitian mengonfirmasi bahwa incitmeden bekerja pada sebagian besar anjing, terutama untuk menghentikan atau mencegah serangan sebelum meningkat. Tidak ada perangkat yang bisa menjamin menghentikan anjing yang sudah dalam mode menyerang penuh. Baik Anda kurir yang mengantar larut malam atau anak yang pulang sendirian dari sekolah — membawa incitmeden di area berisiko anjing selalu lebih aman daripada tanpanya.',
+    sensitivity: 'Sensitivitas', sensitivityLow: 'Rendah', sensitivityMedium: 'Normal', sensitivityHigh: 'Tinggi',
+    micTooWeak: 'Sinyal mikrofon lemah — pastikan mikrofon tidak tertutup',
   },
   ar: {
     subtitle: 'طارد الكلاب بالموجات فوق الصوتية',
@@ -753,6 +778,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'ابدأ الآن',
     welcomeSkip: 'تخطي',
     effectivenessNote: 'تؤكد الأبحاث أن incitmeden يعمل مع معظم الكلاب، خاصة لوقف أو منع الهجمات قبل تصاعدها. لا يمكن لأي جهاز أن يضمن إيقاف كلب في وضع الهجوم الكامل بالفعل. سواء كنت عامل توصيل في وقت متأخر أو طفلاً يعود وحيدًا من المدرسة — حمل incitmeden في المناطق ذات خطر الكلاب أكثر أمانًا دائمًا من عدم حمله.',
+    sensitivity: 'الحساسية', sensitivityLow: 'منخفضة', sensitivityMedium: 'عادية', sensitivityHigh: 'عالية',
+    micTooWeak: 'إشارة الميكروفون ضعيفة — تأكد من أن الميكروفون غير مغطى',
   },
   es: {
     subtitle: 'Repelente de Perros de Alta Frecuencia',
@@ -819,6 +846,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'Empezar',
     welcomeSkip: 'Omitir',
     effectivenessNote: 'Las investigaciones confirman que incitmeden funciona en la mayoría de los perros, especialmente para interrumpir o prevenir ataques antes de que se agraven. Ningún dispositivo puede garantizar detener a un perro que ya está en modo de ataque total. Ya seas repartidor en una entrega nocturna o un niño que vuelve solo del colegio, llevar incitmeden en zonas de riesgo canino siempre es más seguro que no llevarlo.',
+    sensitivity: 'Sensibilidad', sensitivityLow: 'Baja', sensitivityMedium: 'Normal', sensitivityHigh: 'Alta',
+    micTooWeak: 'La señal del micrófono es débil — comprueba que el micrófono no esté tapado',
   },
   pt: {
     subtitle: 'Repelente de Cães de Alta Frequência',
@@ -885,6 +914,8 @@ export const translations: Record<Lang, Translations> = {
     welcomeStart: 'Começar',
     welcomeSkip: 'Pular',
     effectivenessNote: 'Pesquisas confirmam que o incitmeden funciona na maioria dos cães, especialmente para interromper ou prevenir ataques antes que se agravem. Nenhum dispositivo pode garantir deter um cão que já está em modo de ataque total. Seja você um entregador numa entrega tardia ou uma criança voltando sozinha da escola, levar o incitmeden em áreas de risco canino é sempre mais seguro do que não levar.',
+    sensitivity: 'Sensibilidade', sensitivityLow: 'Baixa', sensitivityMedium: 'Normal', sensitivityHigh: 'Alta',
+    micTooWeak: 'Sinal do microfone fraco — verifique se o microfone não está coberto',
   },
 };
 

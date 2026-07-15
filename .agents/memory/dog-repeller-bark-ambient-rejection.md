@@ -18,6 +18,15 @@ treating "loud enough, right frequency band" as sufficient, with no requirement 
 2. After calibration, a slow-adapting EMA noise floor (only updates while not mid-bark) — a bark must exceed
    `floor × NOISE_FLOOR_SPIKE_RATIO`, not just an absolute threshold.
 
+**Sensitivity presets (threshold / spikeDelta):**
+- low: 80 / 55 — loud outdoor environments (traffic, garage, market)
+- medium: 60 / 40 — default
+- high: 35 / 22 — phone in pocket / muffled mic
+
+**Wind filter:** bark-band avg / high-band (2–4 kHz) avg must be ≥ 1.1. Broadband wind raises both bands equally; real barks concentrate in 500–1500 Hz.
+
+**Mic-too-weak warning:** if micLevel < 0.02 for 15 s while listening → show banner. Catches covered mic / face-down phone.
+
 **How to apply:** any future change to the detection heuristic must preserve "spike relative to recent
 ambient", not just "loud + right frequency band" — a constant/continuous loud source must never trigger on
 its own merits. Test fixtures for this hook must simulate a genuine quiet→loud transition (not constant loud
