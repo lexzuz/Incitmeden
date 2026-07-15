@@ -31,11 +31,17 @@ const FRAMES_TO_CONFIRM = 6; // ~100 ms at 60 fps
 // catch bass-heavy sounds, but a loud TV scene (dialogue, effects) sits in the
 // same 500–1500 Hz band as a bark and can stay elevated for many seconds, so a
 // static threshold alone eventually gets triggered by it. Tracking a slow
-// adaptive noise floor and requiring the bark band to spike well above it
-// means sound that has already been loud for a while (TV in another part of
-// the room) stops re-triggering once the floor catches up, while a genuine
-// bark — a sharp onset from relative quiet — still spikes far above the floor.
-const NOISE_FLOOR_SPIKE_RATIO = 2.2;
+// adaptive noise floor and requiring the bark band to jump well above it
+// (in absolute terms, not as a ratio) means sound that has already been loud
+// for a while stops re-triggering once the floor adapts, while a genuine
+// bark — a sharp onset — still spikes well above the floor.
+//
+// Additive rather than multiplicative: a ratio-based check breaks when the
+// floor itself is high (e.g. friends talking, moderate room noise) because
+// bark-band values are capped at 255, so e.g. floor=80 × ratio=2.2 = 176,
+// which a real bark may never reach. An absolute delta of 40 (out of 255)
+// scales correctly at any ambient level.
+const NOISE_FLOOR_SPIKE_DELTA = 40;
 // Time constant for the floor to adapt to sustained ambient sound (~4 s at 60 fps).
 const NOISE_FLOOR_ADAPT_RATE = 0.008;
 
@@ -263,7 +269,7 @@ export function useBarkDetector({
         // Bark must stand out above whatever's already ambient, not just be
         // loud in absolute terms — otherwise a TV/speaker playing continuously
         // nearby eventually counts as "loud" on its own.
-        const isSpike = avg >= noiseFloorRef.current * NOISE_FLOOR_SPIKE_RATIO;
+        const isSpike = (avg - noiseFloorRef.current) >= NOISE_FLOOR_SPIKE_DELTA;
 
         if (avg >= threshold && barkRatio >= BARK_RATIO_MIN && isSpike) {
           consecutiveRef.current++;

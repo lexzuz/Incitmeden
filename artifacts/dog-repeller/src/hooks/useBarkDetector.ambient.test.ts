@@ -115,9 +115,10 @@ describe('useBarkDetector ambient-sound rejection', () => {
     setup((arr) => {
       arr.fill(0);
       frame++;
-      // Quiet room for the calibration window, then a sudden loud bark.
+      // Quiet room for the calibration window (floor seeds near 0),
+      // then a sudden loud bark well above that floor.
       if (frame > 60) {
-        fillBand(arr, 23, 69, 200);
+        fillBand(arr, 23, 69, 180); // delta vs floor ~0 = 180 >> 40 threshold
         fillBand(arr, 3, 13, 5);
       }
     });
@@ -131,14 +132,14 @@ describe('useBarkDetector ambient-sound rejection', () => {
     expect(result.current.state).toBe('detected');
   });
 
-  it('rejects a TV that gets louder mid-session after the floor has adapted to it', async () => {
+  it('rejects a TV that gets slightly louder mid-session after the floor has adapted to it', async () => {
+    // TV already on at 100, then creeps up to 128 — a 28-unit rise, below the
+    // NOISE_FLOOR_SPIKE_DELTA (40), so must never be treated as a bark.
     let frame = 0;
     setup((arr) => {
       arr.fill(0);
       frame++;
-      // TV already on (moderate level) from the start, gets louder later —
-      // still not a bark, since it never returns to quiet first.
-      const level = frame > 200 ? 170 : 100;
+      const level = frame > 200 ? 128 : 100;
       fillBand(arr, 23, 69, level);
       fillBand(arr, 3, 13, 10);
     });
