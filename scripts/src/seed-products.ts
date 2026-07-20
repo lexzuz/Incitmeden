@@ -31,7 +31,7 @@ async function seed() {
 
   const price = await stripe.prices.create({
     product: product.id,
-    unit_amount: 500,    // 5,00 NOK
+    unit_amount: 700,    // 7,00 NOK
     currency: 'nok',
     tax_behavior: 'inclusive',
   });
