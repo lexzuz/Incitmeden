@@ -29,13 +29,18 @@ const SENSITIVITY_KEY = 'repeller_sensitivity';
 type Sensitivity = 'low' | 'medium' | 'high';
 
 // threshold / spikeDelta per sensitivity level.
-// low  — loud outdoor environments (delivery on a busy street, garage, market)
+// low    — loud outdoor environments (delivery on a busy street, garage, market)
 // medium — default, most everyday situations
-// high — phone in pocket or clothing, signal muffled, or quiet room
+// high   — phone loosely held or nearby, somewhat muffled mic
+//
+// "High" intentionally stays well above the default threshold so a weak
+// ambient tap or voice fragment cannot trigger it. The primary job of this
+// preset is to catch a bark that arrives at lower amplitude (muffled mic,
+// distance), NOT to lower the bar for what counts as a bark.
 const SENSITIVITY_PRESETS: Record<Sensitivity, { threshold: number; spikeDelta: number }> = {
-  low:    { threshold: 80, spikeDelta: 55 },
-  medium: { threshold: 60, spikeDelta: 40 },
-  high:   { threshold: 35, spikeDelta: 22 },
+  low:    { threshold: 85, spikeDelta: 55 },
+  medium: { threshold: 65, spikeDelta: 42 },
+  high:   { threshold: 50, spikeDelta: 30 },
 };
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;

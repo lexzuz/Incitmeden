@@ -85,9 +85,15 @@ export function useBarkDetector({
   // relative to whatever background sound (TV, traffic) is already present.
   const noiseFloorRef    = useRef(0);
   const calibrationFramesLeftRef = useRef(CALIBRATION_FRAMES);
-  // Keep a live ref so the detect loop picks up changes without restart
+  // Keep live refs so the detect loop picks up changes without a full restart.
+  // Without this, sensitivity changes while the detector is running are ignored
+  // because threshold / spikeDelta are captured in the startListening closure.
   const silenceDelayRef  = useRef(silenceDelay);
   useEffect(() => { silenceDelayRef.current = silenceDelay; }, [silenceDelay]);
+  const thresholdRef  = useRef(threshold);
+  useEffect(() => { thresholdRef.current = threshold; }, [threshold]);
+  const spikeDeltaRef = useRef(spikeDelta);
+  useEffect(() => { spikeDeltaRef.current = spikeDelta; }, [spikeDelta]);
 
   // Keep a live ref to state so the watchdog interval and track handlers
   // can read it without stale closures.
@@ -291,14 +297,16 @@ export function useBarkDetector({
         // Bark must stand out above whatever's already ambient, not just be
         // loud in absolute terms — otherwise a TV/speaker playing continuously
         // nearby eventually counts as "loud" on its own.
-        const isSpike = (avg - noiseFloorRef.current) >= spikeDelta;
+        // Read sensitivity params from live refs so changes take effect immediately
+        // without stopping/restarting the detect loop.
+        const isSpike = (avg - noiseFloorRef.current) >= spikeDeltaRef.current;
 
         // Wind filter: a genuine bark concentrates in 500–1500 Hz and rolls off
         // into 2–4 kHz. Wind and broadband outdoor noise raise both bands nearly
         // equally, so the ratio drops below WIND_BARK_RATIO_MIN.
         const isNotWind = avg / Math.max(highAvg, 1) >= WIND_BARK_RATIO_MIN;
 
-        if (avg >= threshold && barkRatio >= BARK_RATIO_MIN && isSpike && isNotWind) {
+        if (avg >= thresholdRef.current && barkRatio >= BARK_RATIO_MIN && isSpike && isNotWind) {
           consecutiveRef.current++;
 
           if (consecutiveRef.current >= FRAMES_TO_CONFIRM && !isBarkingRef.current) {
@@ -336,7 +344,10 @@ export function useBarkDetector({
       cleanup();
       setState('denied');
     }
-  }, [threshold, silenceDelay, onBarkDetected, onSilence, cleanup, attachTrackListeners]);
+  // threshold and spikeDelta are read via live refs inside the detect loop,
+  // so they do NOT need to be in the dep array — the loop picks up new values
+  // automatically without a restart.
+  }, [onBarkDetected, onSilence, cleanup, attachTrackListeners]);
 
   // AudioContext watchdog — every 10 s, resume the detector's AudioContext if Android
   // suspended it while the detector is actively listening or has detected a bark.
