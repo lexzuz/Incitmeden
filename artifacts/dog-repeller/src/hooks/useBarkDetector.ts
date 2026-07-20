@@ -85,6 +85,13 @@ export function useBarkDetector({
   // relative to whatever background sound (TV, traffic) is already present.
   const noiseFloorRef    = useRef(0);
   const calibrationFramesLeftRef = useRef(CALIBRATION_FRAMES);
+  // Guard against concurrent startListening calls (rapid double-tap or
+  // React strict-mode double-invoke in dev).
+  const isStartingRef = useRef(false);
+  // Throttle micLevel state updates — every RAF frame (60 fps) is too frequent
+  // and forces a full Home re-render 60×/s. 50 ms ≈ 20 fps is smooth for a
+  // meter bar and reduces mobile battery drain.
+  const lastMicLevelUpdateRef = useRef(0);
   // Keep live refs so the detect loop picks up changes without a full restart.
   // Without this, sensitivity changes while the detector is running are ignored
   // because threshold / spikeDelta are captured in the startListening closure.
@@ -153,6 +160,7 @@ export function useBarkDetector({
     noiseFloorRef.current = 0;
     calibrationFramesLeftRef.current = CALIBRATION_FRAMES;
     reacquiringRef.current = false;
+    isStartingRef.current = false;
     setMicLevel(0);
   }, [detachTrackListeners]);
 
@@ -208,12 +216,24 @@ export function useBarkDetector({
     }
 
     reacquiringRef.current = false;
+
+    // Re-seed the noise floor so the first second after reconnect doesn't
+    // trigger on whatever ambient sound leaked in while we were re-acquiring.
+    noiseFloorRef.current = 0;
+    calibrationFramesLeftRef.current = CALIBRATION_FRAMES;
+
+    // Return to active state — without this, the UI shows "reconnecting"
+    // forever even though the detect RAF loop is already running again.
+    setState('listening');
   }, [detachTrackListeners, attachTrackListeners, cleanup]);
 
   // Keep the ref in sync so event handlers always invoke the latest version.
   useEffect(() => { reacquireMicRef.current = reacquireMic; }, [reacquireMic]);
 
   const startListening = useCallback(async () => {
+    // Guard against concurrent calls (rapid double-tap, React strict-mode).
+    if (isStartingRef.current) return;
+    isStartingRef.current = true;
     setState('requesting');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
@@ -279,8 +299,13 @@ export function useBarkDetector({
         // Human speech and TV have strong bass; dog barks do not.
         const barkRatio = avg / Math.max(lowAvg, 1);
 
-        // Normalized level for UI (0–1)
-        setMicLevel(Math.min(1, avg / 180));
+        // Normalized level for UI — throttled to ~20 fps so we don't force a
+        // full Home re-render on every RAF tick (60 fps → 3× fewer re-renders).
+        const now = performance.now();
+        if (now - lastMicLevelUpdateRef.current >= 50) {
+          setMicLevel(Math.min(1, avg / 180));
+          lastMicLevelUpdateRef.current = now;
+        }
 
         // Whatever is already playing when we start listening (TV, traffic)
         // must be captured as the floor immediately rather than learned over
@@ -339,6 +364,9 @@ export function useBarkDetector({
         rafRef.current = requestAnimationFrame(detect);
       };
 
+      // Guard cleared — the detect loop is running; concurrent startListening
+      // calls can now be accepted again (e.g. after a future stopListening).
+      isStartingRef.current = false;
       rafRef.current = requestAnimationFrame(detect);
     } catch {
       cleanup();

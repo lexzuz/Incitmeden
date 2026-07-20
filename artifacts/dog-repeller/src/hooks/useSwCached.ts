@@ -17,7 +17,9 @@ async function hasPopulatedPrecache(): Promise<boolean> {
   if (!('caches' in window)) return true;
   try {
     const keys = await caches.keys();
-    if (keys.length === 0) return true; // nothing to check against — don't assume broken
+    // If the SW is active but Cache Storage is completely empty, the precache
+    // definitely failed — report uncached rather than hiding the problem.
+    if (keys.length === 0) return false;
     const precacheName = keys.find((k) => k.includes('workbox-precache'));
     if (!precacheName) return true;
     const cache = await caches.open(precacheName);

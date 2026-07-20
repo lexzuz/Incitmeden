@@ -82,16 +82,11 @@ export function usePremium() {
     setDaysRemaining(computeDaysRemaining());
   }, []);
 
-  // Stripe Payment Link returns the user to ?payment=success
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('payment') === 'success') {
-      activatePremium();
-      const url = new URL(window.location.href);
-      url.searchParams.delete('payment');
-      window.history.replaceState({}, '', url.toString());
-    }
-  }, [activatePremium]);
+  // NOTE: URL-parameter activation (?payment=success) has been intentionally
+  // removed. Client-side URL checks can be trivially spoofed by anyone who
+  // knows the parameter name — they provide zero payment verification.
+  // Production must verify payment server-side (webhook → signed session or
+  // JWT → this hook reads a token/claim) before calling activatePremium().
 
   return { isPremium, daysRemaining, activatePremium, adGraceSecondsLeft, refreshAdGrace };
 }

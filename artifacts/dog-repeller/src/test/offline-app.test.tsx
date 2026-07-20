@@ -112,7 +112,8 @@ describe('App offline behaviour', () => {
     stubBrowserApis();
     // Mark the welcome modal as already seen so it doesn't block the main UI
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation((key: string) => {
-      if (key === 'repeller_welcome_seen') return 'true';
+      // WelcomeModal reads 'hundstopp_welcomed' and expects '1' (see WelcomeModal.tsx:4-7)
+      if (key === 'hundstopp_welcomed') return '1';
       return null;
     });
   });

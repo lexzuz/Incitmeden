@@ -34,6 +34,9 @@ export function useAudioRepeller() {
   const lfoRef = useRef<OscillatorNode | null>(null);
   const lfoGainRef = useRef<GainNode | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
+  // AM LFO gain node for continuous mode — stored separately so the volume
+  // update effect can adjust its depth without having to search extraNodesRef.
+  const amLfoGainRef = useRef<GainNode | null>(null);
   // Extra nodes used by wildlife mode (bee swarm oscillators + noise)
   const extraNodesRef = useRef<AudioNode[]>([]);
   // Guard against concurrent startSound calls (rapid double-tap)
@@ -65,6 +68,10 @@ export function useAudioRepeller() {
     if (lfoGainRef.current) {
       lfoGainRef.current.disconnect();
       lfoGainRef.current = null;
+    }
+    if (amLfoGainRef.current) {
+      amLfoGainRef.current.disconnect();
+      amLfoGainRef.current = null;
     }
     if (oscillatorRef.current) {
       try { oscillatorRef.current.stop(); oscillatorRef.current.disconnect(); } catch (e) {}
@@ -203,6 +210,7 @@ export function useAudioRepeller() {
       amLfo.connect(amLfoGain);
       amLfoGain.connect(gain.gain);
       amLfo.start();
+      amLfoGainRef.current = amLfoGain;
       extraNodesRef.current.push(amLfo, amLfoGain);
 
       // Sweep oscillator
@@ -271,11 +279,26 @@ export function useAudioRepeller() {
     }
   }, [frequency, isActive]);
 
-  // Update volume smoothly (continuous only)
+  // Update volume smoothly — formula is mode-specific because each mode sets
+  // up a different gain topology. Applying a flat volumePct/100 to gainNode
+  // overwrites the AM base gain in continuous mode (causing clipping) and
+  // the complex gain mix in wildlife mode.
   useEffect(() => {
-    if (isActive && audioContextRef.current && gainNodeRef.current && !lfoRef.current) {
-      gainNodeRef.current.gain.setValueAtTime(volume / 100, audioContextRef.current.currentTime);
+    if (!isActive || !audioContextRef.current) return;
+    const ctx = audioContextRef.current;
+    const vol = volume / 100;
+    const m = activeModeRef.current;
+    if (m === 'continuous') {
+      // Continuous: primary gain is 60 % base + 40 % AM depth
+      if (gainNodeRef.current) gainNodeRef.current.gain.setValueAtTime(vol * 0.6, ctx.currentTime);
+      if (amLfoGainRef.current) amLfoGainRef.current.gain.setValueAtTime(vol * 0.4, ctx.currentTime);
+    } else if (m === 'pulse') {
+      // Pulse: LFO gain and DC offset are both vol/2
+      if (gainNodeRef.current) gainNodeRef.current.gain.setValueAtTime(vol / 2, ctx.currentTime);
+      if (lfoGainRef.current) lfoGainRef.current.gain.setValueAtTime(vol / 2, ctx.currentTime);
     }
+    // Wildlife: multi-oscillator mix — a full restart (mode-change effect) is
+    // the only safe way to rescale it without touching every individual node.
   }, [volume, isActive]);
 
   // Restart when mode changes
