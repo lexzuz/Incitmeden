@@ -9,7 +9,7 @@
  */
 
 import React from 'react';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { OfflineIndicator } from './OfflineIndicator';
 
@@ -49,71 +49,79 @@ describe('OfflineIndicator', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders nothing when the device is online', () => {
+  // useSwCached now always starts 'uncached' and resolves to 'cached' via an
+  // async precache check. All tests must await that resolution before asserting.
+
+  it('renders nothing when the device is online', async () => {
     stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
 
     render(<OfflineIndicator />);
 
-    expect(screen.queryByRole('status')).toBeNull();
+    // Wait for the async precache check to resolve → 'cached', so the
+    // caching-nudge banner disappears and nothing is shown while online.
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   });
 
-  it('renders the banner when the device is offline', () => {
+  it('renders the banner when the device is offline', async () => {
     stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<OfflineIndicator />);
 
-    expect(screen.getByRole('status')).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
   });
 
-  it('displays the correct user-facing message when offline', () => {
+  it('displays the correct user-facing message when offline', async () => {
     stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<OfflineIndicator />);
 
-    expect(
-      screen.getByText(/repeller still works offline/i),
-    ).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByText(/repeller still works offline/i)).toBeTruthy(),
+    );
   });
 
-  it('has aria-live="polite" so screen readers announce it non-intrusively', () => {
+  it('has aria-live="polite" so screen readers announce it non-intrusively', async () => {
     stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<OfflineIndicator />);
 
-    const banner = screen.getByRole('status');
-    expect(banner.getAttribute('aria-live')).toBe('polite');
+    await waitFor(() => {
+      const banner = screen.getByRole('status');
+      expect(banner.getAttribute('aria-live')).toBe('polite');
+    });
   });
 
-  it('appears when the "offline" event fires while the component is mounted', () => {
+  it('appears when the "offline" event fires while the component is mounted', async () => {
     stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
 
     render(<OfflineIndicator />);
-    expect(screen.queryByRole('status')).toBeNull();
 
-    act(() => {
-      fireWindowEvent('offline');
+    // Wait for cache check to resolve so online-state shows nothing
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+
+    act(() => { fireWindowEvent('offline'); });
+
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toBeTruthy();
+      expect(screen.getByText(/repeller still works offline/i)).toBeTruthy();
     });
-
-    expect(screen.getByRole('status')).toBeTruthy();
-    expect(screen.getByText(/repeller still works offline/i)).toBeTruthy();
   });
 
-  it('disappears when the "online" event fires after being offline', () => {
+  it('disappears when the "online" event fires after being offline', async () => {
     stubServiceWorkerCached();
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<OfflineIndicator />);
-    expect(screen.getByRole('status')).toBeTruthy();
 
-    act(() => {
-      fireWindowEvent('online');
-    });
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
 
-    expect(screen.queryByRole('status')).toBeNull();
+    act(() => { fireWindowEvent('online'); });
+
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   });
 });

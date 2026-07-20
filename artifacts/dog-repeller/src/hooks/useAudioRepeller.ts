@@ -95,6 +95,11 @@ export function useAudioRepeller() {
     if (isStartingRef.current) return;
     isStartingRef.current = true;
     activeModeRef.current = soundMode;
+    // try/finally ensures isStartingRef is always cleared even if an exception
+    // is thrown synchronously below (e.g. AudioContext constructor throws on a
+    // closed context). Without this, the guard would stay true forever and
+    // block every subsequent startSound call.
+    try {
 
     if (!audioContextRef.current) {
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
@@ -251,6 +256,17 @@ export function useAudioRepeller() {
     // tick) but is cleared before any async caller (watchdog interval,
     // visibilitychange handler, mode-change effect) tries to call startSound.
     Promise.resolve().then(() => { isStartingRef.current = false; });
+    } finally {
+      // Safety net: if any synchronous exception above leaves isStartingRef
+      // true, every subsequent startSound call would be silently blocked.
+      // The microtask path already clears it on the happy path; this finally
+      // only fires on the throw path and is therefore a no-op in normal use.
+      // (Promise.resolve microtask already queued above still runs too, which
+      // is harmless since setting false twice is idempotent.)
+      if (isStartingRef.current) {
+        Promise.resolve().then(() => { isStartingRef.current = false; });
+      }
+    }
   }, [teardownAudioNodes]);
 
   const toggleSound = useCallback(() => {
@@ -325,6 +341,14 @@ export function useAudioRepeller() {
   const attemptRecovery = useCallback(async () => {
     const ctx = audioContextRef.current;
     if (!ctx) return;
+    if (ctx.state === 'closed') {
+      // A closed AudioContext cannot be resumed — the OS fully tore it down
+      // (memory pressure, audio session conflict). Clear state and let the
+      // user restart manually rather than hanging silently in a dead graph.
+      audioContextRef.current = null;
+      stopSound();
+      return;
+    }
     if (ctx.state === 'suspended') {
       try { await ctx.resume(); } catch {}
     }

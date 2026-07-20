@@ -49,9 +49,10 @@ async function hasPopulatedPrecache(): Promise<boolean> {
 export function useSwCached(): SwCacheState {
   const [state, setState] = useState<SwCacheState>(() => {
     if (!('serviceWorker' in navigator)) return 'unsupported';
-    // Already controlling this page — the most direct signal there is;
-    // no need to wait on the async precache check below.
-    if (navigator.serviceWorker.controller) return 'cached';
+    // Start uncached even when controller is present: the controller being
+    // active does not guarantee the precache is populated (e.g. a broken
+    // build where workbox cached zero files). The useEffect below always runs
+    // the async precache check and transitions to 'cached' only when verified.
     return 'uncached';
   });
 
@@ -62,7 +63,7 @@ export function useSwCached(): SwCacheState {
 
     const confirmCached = async () => {
       const populated = await hasPopulatedPrecache();
-      if (!cancelled && populated) setState('cached');
+      if (!cancelled) setState(populated ? 'cached' : 'uncached');
     };
 
     // Check for an already-active registration (SW installed but not yet claiming)

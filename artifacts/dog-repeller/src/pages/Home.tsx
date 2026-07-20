@@ -141,7 +141,12 @@ export default function Home() {
       spikeDelta: detSpikeDelta,
     });
 
-  const isAutoOn = detectorState === 'listening' || detectorState === 'detected' || detectorState === 'requesting';
+  // 'reconnecting' is included so the toggle stays visually ON during a
+  // mid-session mic re-acquisition (e.g. after an incoming call). Without it
+  // the UI briefly shows the detector as off, which can trigger a new
+  // startListening call from the handler while reacquire is still in flight.
+  const isAutoOn = detectorState === 'listening' || detectorState === 'detected'
+    || detectorState === 'requesting' || detectorState === 'reconnecting';
   // Toggle looks "on" when actually active OR when a preference is saved but awaiting mic gesture
   // (browsers require a user gesture before granting mic access)
 

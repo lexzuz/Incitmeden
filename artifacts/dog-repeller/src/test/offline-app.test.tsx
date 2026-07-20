@@ -18,7 +18,7 @@
  */
 
 import React from 'react';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import App from '../App';
 
@@ -131,13 +131,16 @@ describe('App offline behaviour', () => {
   });
 
   // ── Test 2 ────────────────────────────────────────────────────────────────
-  it('shows the offline indicator banner when the device has no connection', () => {
+  it('shows the offline indicator banner when the device has no connection', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<App />);
 
-    expect(screen.getByRole('status')).toBeTruthy();
-    expect(screen.getByText(/repeller still works offline/i)).toBeTruthy();
+    // useSwCached resolves asynchronously — wait for 'cached' state
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toBeTruthy();
+      expect(screen.getByText(/repeller still works offline/i)).toBeTruthy();
+    });
   });
 
   // ── Test 3 ────────────────────────────────────────────────────────────────
@@ -162,16 +165,14 @@ describe('App offline behaviour', () => {
   });
 
   // ── Test 5 ────────────────────────────────────────────────────────────────
-  it('removes the offline banner when connectivity is restored', () => {
+  it('removes the offline banner when connectivity is restored', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
 
     render(<App />);
-    expect(screen.getByRole('status')).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
 
-    act(() => {
-      window.dispatchEvent(new Event('online'));
-    });
+    act(() => { window.dispatchEvent(new Event('online')); });
 
-    expect(screen.queryByRole('status')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
   });
 });
