@@ -4,6 +4,7 @@ import { useBarkDetector } from '../hooks/useBarkDetector';
 import { useLanguage } from '../hooks/useLanguage';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { usePremium, readIsPremium, readIsWithinAdGrace, readAdGraceExpired, AD_GRACE_KEY } from '../hooks/usePremium';
+// Note: activatePremium removed — premium is now set only via server-verified webhook
 import { LANG_META, type Lang } from '../i18n/translations';
 import { detectBrowser } from '../utils/detectBrowser';
 import AudioMeter from '../components/AudioMeter';
@@ -13,13 +14,6 @@ import WelcomeModal, { hasSeenWelcome } from '../components/WelcomeModal';
 import { safeStorage } from '../utils/safeStorage';
 import { Volume2, Activity, ShieldAlert, Radio, Waves, Globe, AlertCircle, Mic, Star, CheckCircle, X } from 'lucide-react';
 
-// ---------------------------------------------------------------------------
-// Replace this URL with your Stripe Payment Link.
-// In the Stripe dashboard → Payment Links → After payment →
-// "Don't show confirmation page" → Redirect to:
-//   https://<your-domain>/dog-repeller/?payment=success
-// ---------------------------------------------------------------------------
-const STRIPE_PAYMENT_URL = 'https://buy.stripe.com/REPLACE_WITH_YOUR_LINK';
 
 const AUTO_DETECT_KEY = 'repeller_autodetect';
 const MIC_DENIED_DISMISSED_KEY = 'repeller_mic_denied_dismissed';
@@ -73,7 +67,17 @@ export default function Home() {
   const [showLangPicker, setShowLangPicker] = useState(false);
   const [showWelcome, setShowWelcome] = useState(() => !hasSeenWelcome());
 
-  const { isPremium, daysRemaining, adGraceSecondsLeft, refreshAdGrace } = usePremium();
+  const { isPremium, daysRemaining, adGraceSecondsLeft, refreshAdGrace, startCheckout } = usePremium();
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkoutError, setCheckoutError]     = useState<string | null>(null);
+
+  const handleCheckout = useCallback(async () => {
+    setCheckoutLoading(true);
+    setCheckoutError(null);
+    const err = await startCheckout();
+    if (err) { setCheckoutError(err); setCheckoutLoading(false); }
+    // On success, startCheckout() redirects — no need to update state
+  }, [startCheckout]);
   const [hasUsedRepeller, setHasUsedRepeller] = useState(false);
   const langPickerRef = useRef<HTMLDivElement>(null);
 
@@ -600,14 +604,16 @@ export default function Home() {
                 {t.premiumPrice}
               </p>
             </div>
-            <a
-              href={STRIPE_PAYMENT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider shadow-[0_0_12px_rgba(255,183,3,0.2)] active:scale-95 transition-transform"
+            <button
+              onClick={handleCheckout}
+              disabled={checkoutLoading}
+              className="shrink-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider shadow-[0_0_12px_rgba(255,183,3,0.2)] active:scale-95 transition-transform disabled:opacity-60"
             >
-              {t.premiumUpgrade}
-            </a>
+              {checkoutLoading ? '…' : t.premiumUpgrade}
+            </button>
+            {checkoutError && (
+              <p className="w-full text-[10px] text-destructive font-medium mt-1">{checkoutError}</p>
+            )}
           </div>
         )}
 
