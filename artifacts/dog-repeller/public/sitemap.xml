@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://incitmeden.com/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en"       href="https://incitmeden.com/" />
+    <xhtml:link rel="alternate" hreflang="hi"       href="https://incitmeden.com/?lang=hi" />
+    <xhtml:link rel="alternate" hreflang="tr"       href="https://incitmeden.com/?lang=tr" />
+    <xhtml:link rel="alternate" hreflang="ur"       href="https://incitmeden.com/?lang=ur" />
+    <xhtml:link rel="alternate" hreflang="fa"       href="https://incitmeden.com/?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="ar"       href="https://incitmeden.com/?lang=ar" />
+    <xhtml:link rel="alternate" hreflang="es"       href="https://incitmeden.com/?lang=es" />
+    <xhtml:link rel="alternate" hreflang="pt"       href="https://incitmeden.com/?lang=pt" />
+    <xhtml:link rel="alternate" hreflang="id"       href="https://incitmeden.com/?lang=id" />
+    <xhtml:link rel="alternate" hreflang="ro"       href="https://incitmeden.com/?lang=ro" />
+    <xhtml:link rel="alternate" hreflang="bg"       href="https://incitmeden.com/?lang=bg" />
+    <xhtml:link rel="alternate" hreflang="no"       href="https://incitmeden.com/?lang=no" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://incitmeden.com/" />
+  </url>
+</urlset>
