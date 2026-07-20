@@ -188,8 +188,10 @@ describe('useAudioRepeller watchdog', () => {
       result.current.toggleSound();
     });
 
-    // Exactly one oscillator should have been created
-    expect(mockCtx.createOscillator).toHaveBeenCalledTimes(1);
+    // Continuous mode creates 4 oscillators per graph (primary sine, AM LFO,
+    // sweep sine, sweep LFO). The double-tap guard must ensure only ONE graph
+    // is built even when toggleSound fires twice in the same tick.
+    expect(mockCtx.createOscillator).toHaveBeenCalledTimes(4);
   });
 
   // -------------------------------------------------------------------------

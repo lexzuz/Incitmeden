@@ -183,18 +183,19 @@ describe('mic deny → re-grant recovery (task #57)', () => {
     expect(detector.result.current.state).toBe('detected');
     expect(repeller.result.current.isActive).toBe(true);
 
-    // Exactly one oscillator graph should have been created and started —
-    // no stale graph from the earlier denied attempt, no double-start.
-    expect(repellerOscillators.length).toBe(1);
+    // Continuous mode builds 4 oscillators per graph (primary sine, AM LFO,
+    // sweep sine, sweep LFO). Exactly one full graph must exist — no stale
+    // graph from the earlier denied attempt, no double-start.
+    expect(repellerOscillators.length).toBe(4);
     expect(repellerOscillators[0].start).toHaveBeenCalledTimes(1);
     expect(repellerOscillators[0].stop).not.toHaveBeenCalled();
 
     // A second bark-detected callback (e.g. a fresh bark while still active)
     // legitimately rebuilds the graph — but it must tear down the previous
-    // oscillator before starting a new one, so exactly one stays live.
+    // graph before starting a new one, so exactly one full graph (4 osc) stays live.
     await act(async () => { onBarkDetected(); });
     const liveOscillators = repellerOscillators.filter(o => o.stop.mock.calls.length === 0);
-    expect(liveOscillators.length).toBe(1);
+    expect(liveOscillators.length).toBe(4);
     expect(repellerOscillators[0].stop).toHaveBeenCalledTimes(1);
   });
 });

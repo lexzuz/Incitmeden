@@ -25,7 +25,7 @@ function loadMode(): SoundMode {
 export function useAudioRepeller() {
   const [isActive, setIsActive] = useState(false);
   const [frequency, setFrequency] = useState(() => loadNumber(STORAGE_KEYS.frequency, 18000));
-  const [volume, setVolume] = useState(() => loadNumber(STORAGE_KEYS.volume, 80));
+  const [volume, setVolume] = useState(() => loadNumber(STORAGE_KEYS.volume, 100));
   const [mode, setMode] = useState<SoundMode>(loadMode);
 
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -178,7 +178,55 @@ export function useAudioRepeller() {
       noise.start();
       extraNodesRef.current.push(noise, bpf, noiseGain);
     } else {
-      gain.gain.setValueAtTime(volumePct / 100, ctx.currentTime);
+      // Continuous mode — layer two simultaneous ultrasound signals for
+      // maximum coverage and range:
+      //
+      // 1. Primary: stable sine at the centre frequency (existing behaviour).
+      // 2. Sweep: second sine that drifts ±2 500 Hz around the centre at 0.3 Hz
+      //    (~3 s per cycle). Covers the full production range of the phone
+      //    speaker and the sensitivity peak of dog hearing in one pass.
+      // 3. AM at 12 Hz: rapid amplitude pulsing on the primary tone. Pulsed
+      //    signals propagate further and are harder for the animal to ignore
+      //    than a static tone.
+      //
+      // Primary gain is set to 60 % base so the 12 Hz AM peaks land at 100 %
+      // without clipping (base 0.6 + AM depth 0.4 = 1.0 peak).
+      const vol = volumePct / 100;
+      gain.gain.setValueAtTime(vol * 0.6, ctx.currentTime);
+
+      // AM modulation on primary
+      const amLfo = ctx.createOscillator();
+      amLfo.type = 'sine';
+      amLfo.frequency.setValueAtTime(12, ctx.currentTime);
+      const amLfoGain = ctx.createGain();
+      amLfoGain.gain.setValueAtTime(vol * 0.4, ctx.currentTime);
+      amLfo.connect(amLfoGain);
+      amLfoGain.connect(gain.gain);
+      amLfo.start();
+      extraNodesRef.current.push(amLfo, amLfoGain);
+
+      // Sweep oscillator
+      const sweepOsc = ctx.createOscillator();
+      sweepOsc.type = 'sine';
+      sweepOsc.frequency.setValueAtTime(frequencyHz, ctx.currentTime);
+
+      // LFO modulates sweep oscillator frequency ±2 500 Hz
+      const sweepLfo = ctx.createOscillator();
+      sweepLfo.type = 'sine';
+      sweepLfo.frequency.setValueAtTime(0.3, ctx.currentTime);
+      const sweepLfoGain = ctx.createGain();
+      sweepLfoGain.gain.setValueAtTime(2500, ctx.currentTime);
+      sweepLfo.connect(sweepLfoGain);
+      sweepLfoGain.connect(sweepOsc.frequency);
+      sweepLfo.start();
+
+      const sweepGain = ctx.createGain();
+      sweepGain.gain.setValueAtTime(vol * 0.8, ctx.currentTime);
+      sweepOsc.connect(sweepGain);
+      sweepGain.connect(analyser);
+      sweepOsc.start();
+
+      extraNodesRef.current.push(sweepOsc, sweepGain, sweepLfo, sweepLfoGain);
     }
 
     osc.connect(gain);
